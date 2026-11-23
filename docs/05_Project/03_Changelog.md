@@ -75,6 +75,10 @@
 
 | docs-r38 | 架构 | 排行榜重设为全服通关数榜（无日榜/好友榜/子域）；准备档口并入主界面，开始游戏后空网格再掉落卡堆 | 02_Leaderboard、00_Architecture、07_Ops_Release、00_Compliance、03_Screens、02_StateMachine、16_Shop、00_UiSpec、04_MetaProgression、04_Items、01_CoreLoop、11_Resources、11_Testing、02_CopyDeck、01_AudioSpec、08_Roadmap、00_Index、01_Glossary、00_DecisionLog |
 
+| docs-r39 | 工具链 | 新增 Cocos Creator 3.x MCP：选型 v1.5.4、Creator 钉 3.8.8、项目级 `.mcp.json`、允许/禁止操作与验收 | 13_CocosMcp、00_Architecture、09_Workflow、AGENTS、00_Index、README、00_DecisionLog |
+
+| docs-r40 | 流程 | 开发模式改为 AI 全程编码 + 人工验收：更新 AGENTS/README/Workflow/MCP 规范/排期与产能假设 | AGENTS、README、09_Workflow、13_CocosMcp、08_Roadmap、18_LevelProduction、00_DecisionLog |
+
 ## 待发布
 
 | 目标版本 | 计划内容 |

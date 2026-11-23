@@ -28,13 +28,19 @@ docs: update level generation rules
 
 合并前至少检查：符合现有架构；未重复实现已有逻辑；未引入未经验证的常量；不会导致状态不一致；无异步重复操作；有相应测试；文档已更新；不影响存档兼容；不增加资源/包体负担（对照性能预算 05_Performance.md）；事件已登记（04_EventCatalog.md）；文档交叉引用校验通过（`node scripts/check-doc-refs.mjs`）。
 
-## 4. AI 编程协作规范
+## 4. AI 全程编码规范（默认开发模式）
 
-AI 可以做：生成类型定义、实现独立业务模块、编写单元测试、创建关卡配置、检查代码重复、分析错误日志、生成文档、优化重复性内容生产。
+**默认由 AI 编写全部代码与执行编辑器操作**，包括：`assets/scripts/**` 全部代码（core / game / systems / ui / services）、`tests/**`、`scripts/**` 工具脚本、云函数、构建/校验脚本、场景/节点/Prefab/资源操作（经 MCP）、配置 JSON 的批量生成、文档登记与测试。人工不手工编写业务代码。
 
 AI 未经确认不得：更换技术栈、重构整个项目、删除已有系统、修改核心游戏规则、擅自更改存档结构、创建未经审核的大量关卡、修改 UI 设计令牌、引入未知依赖。
 
-### AI 任务模板
+**人工保留职责**：① 确认需求与冻结设计；② 审批任务边界（允许/禁止修改的文件）；③ 审查 `git diff` 与关键决策；④ 跑真机验收、素材/合规/发布；⑤ 合并与提交。AI 完成 ≠ 可发布，必须经人工验收。
+
+**每个 AI 编码任务**：先填 §4.1 模板（含 MCP 工具、允许/禁止路径、git 基线），实现后跑 `npm run validate` + `npm test` + `node scripts/check-doc-refs.mjs`，再输出“改动说明 + 影响 / 风险 / 回滚 + 新增测试”。
+
+**Cocos MCP 编辑器操作**：AI 可经 `cocos-creator` MCP 查询/修改场景、节点、Prefab 与资源，但**不得改文档真源**（Balance、CopyDeck、07 卡牌表、`assets/resources/data/**` 导出物、云函数配置）。每个 MCP 任务先 `git status` 留基线，只读探查 → 写操作 → `npm run validate` + `npm test` + `node scripts/check-doc-refs.mjs` → 人工 `git diff` 审查；插件安装、版本、允许/禁止清单见 `13_CocosMcp.md`。
+
+### 4.1 AI 任务模板（全程编码默认模板）
 
 ```text
 任务名称：
@@ -46,6 +52,10 @@ AI 未经确认不得：更换技术栈、重构整个项目、删除已有系�
 输入数据：
 输出结果：
 必须遵守的规则：
+MCP 工具（如使用）：
+允许操作的场景 / Prefab / 节点路径：
+禁止触碰的资源路径：
+git 基线（写前状态）：
 边界条件：
 验收标准：
 需要新增的测试：

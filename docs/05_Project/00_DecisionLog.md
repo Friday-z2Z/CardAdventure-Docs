@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | D-001 | 2026-10 | 技术栈 Cocos Creator 3.8.x LTS + TypeScript 严格模式，构建微信小游戏 | 冻结 | 00_GameOverview.md §5、08_Roadmap.md §2 |
 | D-002 | 2026-10 | 平衡方案一：玩家初始属性不动（Attack 1），早期敌人 HP 2～5 / ATK 1～2 | 冻结 | 09_BalanceBaseline.md §1 |
-| D-003 | 2026-10 | 竖屏、500 关、个人开发 + AI 辅助 | 冻结 | 00_GameOverview.md §1 |
+| D-003 | 2026-10 | 竖屏、500 关、个人开发 + AI 辅助 | **部分废止**（开发模式被 D-199 改为 AI 全程编码，人工验收） | 00_GameOverview.md §1 |
 | D-004 | 2026-10 | 主体注册（个体户/企业）、备案、软著为第 0 周并行启动项 | 冻结 | 00_Compliance.md §1、08_Roadmap.md §4 |
 | D-005 | 2026-10 | 商业化以激励视频为主，内购冻结，永不卖数值 | 冻结 | 01_Monetization.md §1 |
 | D-006 | 2026-10 | 云存档 V1 不做（本地备份链 + HMAC 兜底） | 暂缓 | 12_Delivery_Risk.md §3.1 |
@@ -341,7 +341,20 @@
 | D-195 | **取消好友榜与日榜**：V1 唯一全服榜，按 `clearedCount = completedLevels.length` 降序、同数按时间升序；`global_rank` 云集合 + 主域渲染，前 50 + 本人名次；D-123 / D-141 废止 | 冻结 | 02_Leaderboard.md、07_Ops_Release.md §4.1 |
 | D-196 | **准备档口即主界面**：主界面无网格、无卡堆，承载商店/背包/选关；点“开始游戏”后商店入口消失 → SCENE_BATTLE 空网格 → 卡堆掉落 → PlayerTurn；D-033 双入口与 D-084 返回动作废止 | 冻结 | 03_Screens.md §2.1、02_StateMachine.md §2、16_Shop.md §1 |
 
-## 34. 维护方式
+## 34. Cocos MCP 工具链（2026-11-23）
+
+| ID | 决策 | 状态 | 来源 |
+|---|---|---|---|
+| D-197 | 开发期接入 **Cocos Creator 3.x MCP**：默认 `ectype43/cocos-mcp-server` v1.5.4（Creator 钉 3.8.8、Node ≥20、localhost:3000），付费官方助手仅作 dry-run/回滚备选；项目根 `.mcp.json` 登记连接 | 冻结 | 13_CocosMcp.md、00_Architecture.md §7 |
+| D-198 | MCP 仅用于编辑器状态（场景/节点/Prefab/资源/预览/日志），不得改 Balance / CopyDeck / 07 卡牌表 / 导出 JSON / 云函数；写前留 git 基线，写后跑校验三件套 + 人工 diff | 冻结 | 13_CocosMcp.md §3～§4、09_Workflow.md §4 |
+
+## 35. 开发模式（2026-11-23）
+
+| ID | 决策 | 状态 | 来源 |
+|---|---|---|---|
+| D-199 | **全程代码与编辑器操作由 AI 编写/执行**（业务代码、测试、脚本、云函数、场景/节点/Prefab/资源、配置批量生成）；人工只负责需求冻结、任务边界审批、diff 审查、真机/合规验收与合并发布。D-003 的“AI 辅助”表述部分废止 | 冻结 | 09_Workflow.md §4、AGENTS.md、README.md |
+
+## 36. 维护方式
 
 1. 新增决策：取当前最大编号 +1 顺延（按 00x 项目 / 01x～02x 玩法 / 03x 经济 / 05x 工程 / 07x 文档 分段，跨段不保证连续），先登记后改正文。
 2. 推翻决策：原行状态改"已废止（被 D-xxx 取代）"，新行写新结论与原因。

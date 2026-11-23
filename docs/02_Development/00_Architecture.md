@@ -195,16 +195,17 @@ card-adventure/                  Creator 项目根（Dashboard 打开）
 | 测试框架 | Vitest | tests/ 第一、二层测试（Node 跑，靠引擎隔离） |
 | Lint / 格式化 | ESLint + Prettier | 禁令自动化；CI 前置 |
 | 微信开发者工具 | 最新稳定版 | 打开 build/ 产物、真机预览、提审 |
+| Cocos MCP 插件 | `ectype43/cocos-mcp-server` **v1.5.4** | 开发期编辑器自动化（场景/节点/Prefab/资源/预览），仅 localhost，不进包；见 13_CocosMcp.md |
 | npm scripts | test / validate / export:balance / export:copy / check:licenses | 数据流水线与 CI（输入输出契约见 06_DataBalance.md §3） |
 
-初始化顺序：主体注册（00_Compliance.md）→ Creator 建工程 → 按第 6 节建目录骨架 → services 接口空实现 → 微信云开发环境与 `syncPull` / `syncPush` / `syncStatus` 三个云函数部署（失败不阻断本地包）→ 第一个可构建的微信包 → tests+lint 跑通 → 之后才写业务。
+初始化顺序：主体注册（00_Compliance.md）→ Creator 建工程 → 按第 6 节建目录骨架 → **安装并验证 Cocos MCP 插件（13_CocosMcp.md，失败不阻断）** → services 接口空实现 → 微信云开发环境与 `syncPull` / `syncPush` / `syncStatus` 三个云函数部署（失败不阻断本地包）→ 第一个可构建的微信包 → tests+lint 跑通 → 之后才写业务。
 
 **版本与配置基线（B1 冻结项）**：
 
 | 项 | 锁定值 |
 |---|---|
 | Node.js | **≥20 LTS**；低于 20 时 Vitest 与 ESM 脚本不可用，先升级再开工 |
-| Cocos Creator | 3.8.x，初始化时把具体小版本号记入 README |
+| Cocos Creator | **3.8.8**（满足 MCP 插件 3.8.6+ 与官方备选 3.8.8 要求），写入 README |
 | Vitest | ^2，Node 环境运行 `tests/`，不依赖引擎 |
 | ESLint / Prettier | ^9 / ^3，配置文件入库，禁令以规则形式落地 |
 | xlsx | ^0.20，**仅** `export:balance` 脚本用（devDependency，不进包） |
