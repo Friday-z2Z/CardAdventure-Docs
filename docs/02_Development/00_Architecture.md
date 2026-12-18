@@ -106,9 +106,9 @@ interface IStorageService {
   remove(key: string): Promise<void>;
 }
 interface ICloudSyncService {
-  pull(): Promise<{ save: SaveData; updatedAt: number; deviceId: string } | null>;
-  push(save: SaveData, expectedUpdatedAt: number): Promise<ActionResult>;
-  status(): { enabled: boolean; lastSyncedAt: number; pending: boolean };
+  pull(): Promise<{ save: SaveData; revision: number; deviceId: string } | null>;  // D-210
+  push(save: SaveData, expectedRevision: number): Promise<ActionResult>;  // D-210
+  status(): { enabled: boolean; revision: number; pending: boolean };  // D-210
 }
 interface IAssetService {
   load<T>(key: string): Promise<T>;                // resources / bundle / 远程统一入口
@@ -211,4 +211,4 @@ card-adventure/                  Creator 项目根（Dashboard 打开）
 | xlsx | ^0.20，**仅** `export:balance` 脚本用（devDependency，不进包） |
 | tsconfig | `strict`、`noImplicitAny`、`noUnusedLocals`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`；与引擎类型冲突的单项可豁免，须在文件内注释原因 |
 | 文件命名 | 代码 kebab-case（`effect-resolver.ts`）、类/类型 PascalCase、配置 snake_case、测试 `*.test.ts` 与 `tests/` 目录镜像 |
-| CI 触发 | 每个 PR：typecheck + `npm test` + `npm run validate` + `node scripts/check-doc-refs.mjs`；构建仅 release 分支 |
+| CI 触发 | 每个 PR：typecheck + `npm run lint`（ESLint：禁 `import "cc"` 于 core/game/systems、禁 `wx.` 于 services 外，违规阻断）+ `npm test` + `npm run validate` + `node scripts/check-doc-refs.mjs`；构建仅 release 分支（D-230） |

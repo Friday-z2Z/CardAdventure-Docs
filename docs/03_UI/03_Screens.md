@@ -59,7 +59,7 @@ SCENE_BATTLE（LevelInit 内部 → 空网格 → 掉落到 PlayerTurn ⇄ … �
 | POPUP_SETTINGS | save_written | 设置变更 → SaveData.settings 持久化 |
 | POPUP_LEADERBOARD | —（主动拉取） | 打开时 `ILeaderboardService.fetch()` 拉全服 Top50 与本人名次 |
 | POPUP_SHOP | wallet_gold_changed、item_gained | 购买请求（校验钱包 → 扣款 → 入 Inventory → 写档，16_Shop.md §3）；刷新请求 |
-| POPUP_PROFILE | —（打开时读取本地统计与 MetaProgressData） | 头像昵称填写能力（用户主动填写；未填写显示默认剪影，不阻断）。头像仅当次会话展示，**不写档**（临时路径重启失效），重启回默认剪影 |
+| POPUP_PROFILE | —（打开时读取本地统计与 MetaProgressData） | 昵称填写能力（用户主动填写；未填写显示"旅人"，不阻断）。V1 不展示头像、不写档（D-217） |
 | 通用弹窗 ×5（Message/Confirm/Loading/Reward/Error） | — | —（由调用方传参驱动） |
 
 通用约定：
@@ -73,7 +73,7 @@ SCENE_BATTLE（LevelInit 内部 → 空网格 → 掉落到 PlayerTurn ⇄ … �
 **SCREEN_MAIN_MENU（主界面）**——三段式布局（顶栏信息 / 中部主操作 / 底部入口排）：
 
 - **顶栏**（全局 WalletBar 组件，进 UiSpec 组件库）：
-  - 左：头像 + 昵称 = **"我的"入口**（POPUP_PROFILE，未授权显示默认剪影）。
+  - 左：昵称 = **"我的"入口**（POPUP_PROFILE，未填写显示"旅人"；V1 不展示头像，D-217）。
   - 右：钱包胶囊——钱包金币 + 钻石并排，变化滚动反馈（wallet_gold_changed）；点击各货币弹说明气泡（教学货币规则）。**局内金币不出现在主界面**（双层制，11_Resources.md §3）。
   - 签到图标（日历样式）挂顶栏右端：当日未签显示红点；**阶段二开放，MVP 置灰**（17_SignIn.md）。
 - **中部主操作（动态单主按钮：标签绑定玩家身份，行为绑定断点状态，两态永不并存）**：
@@ -220,7 +220,7 @@ SCENE_BATTLE（LevelInit 内部 → 空网格 → 掉落到 PlayerTurn ⇄ … �
 | POPUP_BAG | bag | BasePopup（背包：顶部组合 Tab（彩色角标区分）+ 下方仓库道具网格；主界面管理视图 / 局内仓库视图，携带制见 04_Items.md §3） |
 | POPUP_SIGN | sign | BasePopup（7 日循环签到，阶段二开放、MVP 置灰，01_GameDesign/17_SignIn.md） |
 | POPUP_LEADERBOARD | leaderboard | BasePopup（全服通关数榜，主域列表，02_Leaderboard.md） |
-| POPUP_PROFILE | profile | BasePopup（我的：微信头像昵称授权 + 本地统计） |
+| POPUP_PROFILE | profile | BasePopup（我的：昵称授权 + 本地统计；V1 不展示头像，D-217） |
 | POPUP_CODEX | codex | BasePopup（图鉴收集页，04_MetaProgression.md §5） |
 | POPUP_TREE | tree | BasePopup（成长树：节点购买/升级 + 钻石余额，04_MetaProgression.md §8） |
 

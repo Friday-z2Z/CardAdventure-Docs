@@ -79,6 +79,8 @@
 
 | docs-r40 | 流程 | 开发模式改为 AI 全程编码 + 人工验收：更新 AGENTS/README/Workflow/MCP 规范/排期与产能假设 | AGENTS、README、09_Workflow、13_CocosMcp、08_Roadmap、18_LevelProduction、00_DecisionLog |
 
+| docs-r41 | 审计修复 | 全量漏洞修复：复制卡/饥饿/伤害 clamp/复活额度/出口支付/携带口径/actionId/签到回拨/灼烧豁免/none 出口；云同步服务端 HMAC 与时间戳、备份写前校验、迁移回滚；榜单权威化、广告/分享/矿点服务端计数、隐私总开关与远程开关；CopyDeck key、矿点合计与引用路径 | 00_DecisionLog、03_Cards、04_Items、10_Battle、11_Resources、13_Exit、16_Shop、17_SignIn、12_Rewards、01_CoreLoop、02_Player、03_ActionQueue、06_DataBalance、10_CodingStandards、11_Testing、00_Architecture、00_Compliance、01_Monetization、02_Leaderboard、03_Packaging、04_MetaProgression、05_Share、06_Analytics、07_Ops_Release、02_CopyDeck、03_Screens、09_Workflow |
+
 ## 待发布
 
 | 目标版本 | 计划内容 |

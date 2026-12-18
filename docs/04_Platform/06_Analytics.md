@@ -2,7 +2,7 @@
 
 > 补全 06_Levels.md 第 6 节"埋点规范待补"。事件由 AnalyticsSystem 监听 EventBus（04_EventCatalog.md）自动生成，业务代码零埋点成本；UI/交互类事件手动打点。全部经 IAnalyticsService 上报。
 
-## 1. 公共参数（每条事件必带）
+## 1. 公共参数（基础字段每条必带；`walletGold`/`diamond` 仅经济类事件）
 
 | 字段 | 说明 |
 |---|---|
@@ -11,7 +11,8 @@
 | lv | 当前关卡 id（对局外事件为 0） |
 | seed | 关卡种子 |
 | turn | 当前行动次数 |
-| hp / food / gold / walletGold / diamond | 事件瞬间资源快照（walletGold 跨局货币、diamond 长线货币——经济监控数据源，16_Shop.md §5 / 04_MetaProgression.md §2） |
+| hp / food / gold | 事件瞬间局内资源快照 | 
+| walletGold / diamond | **仅经济类事件携带**（`wallet_changed` / `diamond_changed` / `shop_buy` / `shop_refresh` / `tree_buy` / `combo_buy` 等）；非经济类事件裁剪掉，避免形成玩家经济画像（16_Shop.md §5 / 04_MetaProgression.md §2，D-15） |
 
 ## 2. 事件字典（V1）
 
@@ -42,10 +43,11 @@
 
 ## 3. 上报规则
 
-1. **隐私前置**：用户未同意隐私协议前只入本地队列不上报（00_Compliance.md 第 2 节）；同意后补报（带原 ts）。
+1. **隐私前置**：首次启动即告知；**未询问**窗口内的事件入本地队列、同意后带原 `ts` 补报；**用户明确拒绝后停止入队并丢弃缓存**（不再采集），且 `cloudSyncEnabled=false`、不发同步；补报仅限未询问窗口；记录授权状态与时间戳（询问/同意/拒绝）供审计（D-211）。上报另受 `analytics_report_on` 远程开关门控（D-229）。
 2. 批量上报：本地队列满 20 条或切后台时 flush；失败静默丢弃（统计允许有损）。
 3. 不上报个人信息：无昵称、无头像、无 openid 明文（服务端聚合时由云函数侧匿名化）。
 4. 新增事件必须先登记本表（与 04_EventCatalog.md 维护规则同款），AI 生成关卡/活动时同步补埋点。
+5. 本字典字段与 00_Compliance.md §2 的"收集项-用途-声明文案"对照表逐项对应，验收逐项核对（D-215）。
 
 ## 4. 消费侧
 

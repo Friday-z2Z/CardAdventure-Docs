@@ -41,10 +41,10 @@
 ```text
 1. 算出敌人对玩家伤害 D
 2. Shield 抵消：absorbed = min(Shield, D)；Shield -= absorbed
-3. 剩余 remain = D - absorbed 直接扣 HP
+3. 剩余 remain = D - absorbed；统一 clamp 扣血：HP = max(0, HP - remain)（D-200）
 ```
 
-顺序恒为：**先算减免、再抵护盾、最后扣血**。
+顺序恒为：**先算减免、再抵护盾、最后扣血**。死亡触发条件为 HP <= 0（不允许 ===0），与 on_player_died 判定一致（D-200）。
 
 ## 5. 反击与烟雾弹
 

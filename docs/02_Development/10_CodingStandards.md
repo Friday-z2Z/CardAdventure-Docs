@@ -47,7 +47,7 @@ type ActionResult =
 
 登记制度（与事件、文案同等的先登记再编码）：
 
-1. **新增错误码必须先登记到上表**，并在 02_CopyDeck.md 第 4 节取得对应文案 key；无文案的错误码不允许返回给 UI。
+1. **新增错误码必须先登记到上表**，并在 03_UI/02_CopyDeck.md 第 4 节取得对应文案 key（D-235）；无文案的错误码不允许返回给 UI。
 2. 平台类错误码的展示策略允许"静默 + 埋点"（如登录失败后台重试），但必须在本表备注展示策略；完全静默的情形不设错误码（如字体加载失败回退 sans-serif）。
 3. 代码审查检查项：返回了未登记错误码，或错误码无文案映射。
 
@@ -136,10 +136,10 @@ interface SettingsData {
 
 写入策略：
 
-1. **先备份后主写**：每次写档序列为 转存主档→backup 轮换位 → 写主档；两步失败均发 `save_written {ok:false}`，按 STORAGE_WRITE_FAILED 处理（本地暂存 + 重试，02_StateMachine.md LevelResult 行）。
-2. **写入时机**：关卡结算、进关/退出关卡、设置变更、断点续玩快照；同秒内多次变更节流合并（10s 窗口），退出前强制落盘。窗口内触发 `onHide`/进程退出时立即强制 flush 并重置窗口，不允许把未落盘变更留在内存。
+1. **写档前校验与两阶段提交**（D-209）：写档前必须先对主档做 checksum/HMAC 校验，仅在校验通过时才转存备份；轮换采用先写新槽再改指针的两阶段提交并落盘轮换状态；任一步失败不得再次轮换，直接走 `STORAGE_WRITE_FAILED`。**先备份后主写**：每次写档序列为 转存主档→backup 轮换位 → 写主档；两步失败均发 `save_written {ok:false}`，按 STORAGE_WRITE_FAILED 处理（本地暂存 + 重试，02_StateMachine.md LevelResult 行）。
+2. **写入时机**：关卡结算、进关/退出关卡、设置变更、断点续玩快照；同秒内多次变更节流合并（10s 窗口），退出前强制落盘。窗口内触发 `onHide`/进程退出时立即强制 flush 并重置窗口，不允许把未落盘变更留在内存。本地暂存改为**持久化** `save_pending` 队列 key：写失败立即落暂存，启动时优先重放，flush 成功后清除（D-210）。
 3. key 命名一律 `snake_case`、`save_`/`cache_` 前缀区分用途；删除或改名 key 必须同步迁移逻辑。
-4. **备份读取顺序**：主档校验失败 → 取 `save_backup_a` / `save_backup_b` 中 `updatedAt` 较新且校验通过的一份 → 两份都失败才空档启动 + `SAVE_DATA_INVALID`；任何情况下不覆盖仍可读的备份。
+4. **备份读取顺序**：主档校验失败 → 取 `save_backup_a` / `save_backup_b` 中**校验通过 + 单调递增序号 + revision 锚点**的一份（不再仅看可由本地伪造的 `updatedAt`，D-210）→ 两份都失败才空档启动 + `SAVE_DATA_INVALID`；任何情况下不覆盖仍可读的备份。
 5. **体积上限**：单档软上限 **200KB**（阶段五 400 张卡约 24KB，×3 份备份仍充裕）；超限时优先裁剪非必要字段（`killedEnemyIds`、`firstSeenHints` 去重后压缩、历史统计），不得裁 `run` 与 `meta`。写档后记录体积，超过 150KB 打点告警。
 
 ### 4.2 云端同步（腾讯微信云开发，2026-11-18 新增）
@@ -150,14 +150,15 @@ interface SettingsData {
 
 | 项 | 规则 |
 |---|---|
-| 集合 | `player_saves`：`_id = openid`，字段 `save`(SaveData) / `updatedAt` / `lastSyncedAt` / `deviceId` / `checksum` / `schemaVersion`；`save_history` 保留最近 5 版，30 天清理 |
+| 集合 | `player_saves`：`_id = openid`，字段 `save`(SaveData) / `revision`（服务端单调递增修订号）/ `updatedAt` / `lastSyncedAt` / `deviceId` / `checksum` / `schemaVersion`；`updatedAt` / `lastSyncedAt` 由云函数服务端时间写入，客户端不提交；`save_history` 保留最近 5 版，30 天清理（D-210） |
 | 写入方 | **只有云函数**可写；客户端不直接访问数据库，身份由云函数从 `getWXContext().OPENID` 取，不信任客户端传 uid |
-| 校验 | `checksum = FNV1a32(JSON.stringify(save))`（与 `core/random` 同一算法、独立 salt）；不一致回 `CLOUD_SAVE_INVALID`，不覆盖本地 |
-| 条件写 | `push(save, expectedUpdatedAt)` 带条件更新：云端 `updatedAt ≠ expected` 即拒绝，防并发丢写 |
+| 校验 | `checksum = HMAC-SHA256(canonical JSON(save))`，密钥仅在云函数环境变量，客户端不可重算；FNV-1a 仅用于随机分流；不一致回 `CLOUD_SAVE_INVALID`，不覆盖本地（D-208） |
+| 完整性分层 | 本地 HMAC 仅作可读性校验、非安全边界；云端服务端 HMAC 为权威；契约逐字段写明签名覆盖范围与顺序（D-209） |
+| 条件写 | 数据库原子条件更新 `where revision == expectedRevision`，禁止先读后写；`push(save, expectedRevision)`，云端 `revision ≠ expected` 即拒绝，防并发丢写（D-210） |
 | 触发时机 | 启动（隐私同意后）、关卡结算、设置变更、断点写入后（30s 节流）；设置页"立即同步"；`onHide` 尽力推送一次 |
-| 失败处理 | 最多重试 3 次（指数退避），仍失败保留本地并在 `lastSyncedAt` 不变；下次启动按 `updatedAt > lastSyncedAt` 自动补推 |
-| 冲突判定 | 本地与云端都在 `lastSyncedAt` 之后变化 → 不自动合并，弹 `POPUP_SYNC_CONFLICT` 让玩家选"使用云端 / 保留本地覆盖云端" |
-| 版本迁移 | 云端同样走 `MIGRATIONS` 链；云端版本高于客户端时提示更新，不强行降级读取 |
+| 失败处理 | 最多重试 3 次（指数退避），仍失败保留本地并在 `lastSyncedAt` 不变；下次启动按服务端返回的 `revision` 决定是否补推（D-210） |
+| 冲突判定 | 本地与云端都在 `revision` 之后变化 → 不自动合并，弹 `POPUP_SYNC_CONFLICT` 让玩家选"使用云端 / 保留本地覆盖云端"；覆盖前把被丢弃分支写入 `save_history` 保留 30 天（D-210） |
+| 版本迁移 | 云端同样走 `MIGRATIONS` 链；云端版本高于客户端时提示更新且不写回，不强行降级读取；回滚仅限存档结构未变化的版本（有结构变化须走服务端存档快照回滚，D-212） |
 
 **开关**：`SettingsData.cloudSyncEnabled` 默认 true；隐私弹窗拒绝后置 false，仅本地存档。`deviceId` 只用于冲突提示与日志，不作为身份。
 

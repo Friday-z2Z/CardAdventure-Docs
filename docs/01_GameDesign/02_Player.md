@@ -31,7 +31,7 @@
 - `Inventory` 中每项 `quantity > 0`，数量为 0 的道具立即移除
 - 同一状态效果 id 在 `StatusEffects` 中至多一条（叠加走 `stacks`）
 
-违反不变式属于严重缺陷，需在单元测试中覆盖（见总规格书 12.2）。
+伤害落地统一 clamp 到 0（HP = max(0, HP - remain)），ResourceSystem 每次变更后校验 0 ≤ HP ≤ MaxHP（D-200）。违反不变式属于严重缺陷，需在单元测试中覆盖（见总规格书 12.2）。
 
 ## 2. 状态效果系统
 
@@ -98,10 +98,10 @@ interface StatusEffectInstance {
 | id | 触发时点 | 每层效果 | 默认时长 | 叠加方式 |
 |---|---|---|---|---|
 | poison | 行动结束（priority 50） | −1 HP / 层 | 3 回合 | add |
-| burn | 行动结束 | −2 HP / 层；治疗不可清除 | 2 回合 | add |
+| burn | 行动结束 | −2 HP / 层；治疗不可清除；回魂香（item_second_wind）的 cleanse 不含 burn（D-205） | 2 回合 | add |
 | weakness | 攻击结算时 | 攻击 −1 | 1 回合 | replace（取高） |
 | vulnerable | 受击结算时 | 受到伤害 ×1.5 | 1 回合 | replace |
-| regeneration | 行动结束 | +2 HP（不超 MaxHP） | 3 回合 | add |
+| regeneration | 行动结束 | +2 HP（不超 MaxHP）；饥饿惩罚走独立通道，regeneration 不可抵消（D-220） | 3 回合 | add |
 | exhausted | 成本结算（priority 20） | 本次操作食物成本 +1 | 2 回合 | replace |
 
 > `weakness` 的配置约束：伤害公式有 `max(1, …)` 保底，攻击 1 时 −1 会被吞掉，**因此 weakness 来源（敌人技能/事件）只在阶段二起投放**（此时玩家通常已有武器加成）；阶段一配置 weakness 视为无效内容，Validator 告警。

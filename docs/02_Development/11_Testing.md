@@ -68,7 +68,7 @@
 
 - 随机子流隔离：同一 levelSeed 下额外插入一次 reward 抽取，level 序列逐张不变；反之亦然
 - `RunSnapshot` 序列化往返：快照 → 存档 → 恢复后逐字段相等，派生属性（含装备）重算一致
-- `Action` 幂等：同一 `actionId` 重复入队/执行被丢弃；`actionSeq` 恢复后继续自增不重号
+- `Action` 幂等：同一 `actionId` 重复入队/执行被丢弃；`actionSeq` 恢复后继续自增不重号；`rewardKey` 用逻辑来源键（sourceId + turn + 触发实例 ID），与物理 `actionId` 解耦（D-204）
 - 抽卡可复现：同种子重跑 `level` 流，堆序列与 `fixedCards` 覆盖位置逐张一致
 - CopyDeck 导出覆盖：卡牌/道具/敌人/状态/错误码/objective 的每个 id 都能生成 key 且文案非空
 - 出口判定：`collect` 只统计局内可用道具（仓库锁定件不计）；`pay` 走 `exit_pay` 且失败不扣款；出口卡单击即判定、不耗食物
@@ -83,7 +83,7 @@
 - 效果参数：damage 的 `ignoreDefense` / `blockedByShield` 四种组合结果正确；`consume` 成功才扣库存、取消不扣
 - 敌人 `skillBonus` 缺省 0；配置后进入敌方有效攻击公式
 - `surviveTurns`：到点写 `survive_cleared` 并解锁出口，**不**直接通关
-- 复活：原地续战、致死卡已消耗、Combo 清零、Food/Shield 不变
+- 复活：原地续战、致死卡已消耗、Combo 清零、Food/Shield 不变；广告与道具复活共用 `perLevelReviveCount`，单关合计仅 1 次（D-222）
 - 上限来源：改 Balance `limits` 后食物/护盾/金币上限即时生效（正文不再硬编码）
 - 关卡生产模板：用 18_LevelProduction.md §3 模板生成一关，可通过 validate 与两端模拟
 - 商人：每次 3 格且不重复；价格 = 基价 × 阶段系数向下取整；金币不足不扣款；交易/关闭后事件卡移除
@@ -108,7 +108,7 @@
 - 动效时长：暗牌翻面 150ms、状态图标 120ms、连击跳数 150ms、机关反馈 200ms、Boss 横幅 600+150ms、出口解锁 300ms；均不阻塞 ActionQueue 判定
 - 动效 skip：队列累计 >2500ms 后新增动效也直接呈现终态，飘字合并汇总；skip 不改任何状态结果
 - 深堆价值：每堆尾部 `max(2, ceil(depth×0.3))` 张属于 `highValuePool`，Validator 拦截不达标配置
-- 食物不足：首次 −2 HP、之后每次 −1；补足食物后计数重置
+- 食物不足：首次 −2 HP、之后每次 −1；补足食物后计数重置；饥饿走独立通道、不可被治疗/regeneration 抵消，顺序为扣食物→持续状态→饥饿→判死（D-220）
 - 连击：1～2 点伤害不中断、≥3 点中断；道具与死亡仍中断
 - 火把：查看暗堆顶 2 张不翻开、不改堆序、不消耗卡；查看后仍可正常点击执行
 - 换开局：连续失败 2 次出现入口；随机关换新种子、固定关保持原种子；通关后计数清零
@@ -118,9 +118,9 @@
 - `buff`：`duration` 到期属性复原；不进入状态列表，不触发状态 tick
 - `interval`：每 N 回合触发一次，N=1 等价每回合；与 `repeat` 不叠加
 - `consume.slot`：献祭装备成功扣除，结算失败不扣；槽位空时不满足条件
-- `spawnCard.source="top"`：复制目标堆顶层，堆深临时 +1；快照往返后仍一致
+- `spawnCard.source="top"`：复制目标堆顶层，堆深临时 +1；快照往返后仍一致；每关复制次数上限、`isCopy` 卡不可再作复制源、资源/治疗卡禁作源（D-219）
 - `lockedUntilTurn`：到期自动解锁；锁定期间点击回 `CARD_NOT_ACTIONABLE`
-- `on_enemy_attack` / `on_player_died`：各触发一次且不重复（`flags.revived` 生效）
+- `on_enemy_attack` / `on_player_died`：各触发一次且不重复（`flags.revived` 生效）；HP<=0 触发、伤害落地 clamp 到 0（D-200）；`perLevelReviveCount` 与广告复活共享（D-222）
 - `shieldAtLeast`：护盾不足时条件不满足，伤害按基础值结算
 
 **存档与状态机（第二层，来源 02_StateMachine.md 规则 9/10、12_Rewards.md §3、10_CodingStandards.md §4.1）**

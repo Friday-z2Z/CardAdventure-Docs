@@ -69,64 +69,67 @@
 
 ## 4. 错误码 → 玩家提示文案（对应 10_CodingStandards.md 第 3 节）
 
-| 错误码 | Toast 文案 |
-|---|---|
-| INVALID_TARGET | 这个目标不能这么用。 |
-| NOT_ENOUGH_FOOD | 食物不足。 |
-| NOT_ENOUGH_GOLD | 金币不够。 |
-| NOT_ENOUGH_DIAMOND | 钻石还不够，先去闯几关吧。 |
-| ITEM_NOT_FOUND | 没有这个道具。 |
-| ITEM_COOLDOWN | 还没准备好，稍等片刻。 |
-| ITEM_TARGET_INVALID | 目标已经失效了。 |
-| INVALID_CARRY_ITEM | 这个道具不能带进关卡。 |
-| SLOT_DUPLICATED | 同一件道具只能带一份。 |
-| BAG_CAPACITY_EXCEEDED | 携带位不够了，先卸下一件。 |
-| CARD_NOT_ACTIONABLE | 这张卡现在不能用。 |
-| ITEM_STACK_FULL | 这件道具带满了，先用掉一件吧。 |
-| CARD_NOT_ACTIONABLE（驻留封锁变体，key: `copy_err_card_not_actionable_locked`） | 先解决这只敌人，才能翻看后面的卡。 |
-| EXIT_CONDITION_UNMET | 还不能离开：{缺口明细列表}。 |
-| LEVEL_ALREADY_COMPLETED | 这一关已经通关啦，去看看后面吧。 |
-| SAVE_DATA_INVALID | 存档出了点问题，已为你回到安全状态。 |
-| NETWORK_UNAVAILABLE | 网络不太顺畅，先继续冒险吧。 |
-| CONFIG_UPDATE_FAILED | 配置更新失败，已使用本地版本。 |
-| CLOUD_SYNC_FAILED | 云端同步暂时失败，进度已保存在本地。 |
-| CLOUD_SAVE_INVALID | 云端存档校验未通过，已保留本地进度。 |
-| AD_NOT_READY | 广告还没准备好，稍后再试试。 |
-| STORAGE_WRITE_FAILED | 进度暂时没法保存，会自动重试。 |
+| 错误码 | key | Toast 文案 |
+|---|---|---|
+| INVALID_TARGET | copy_err_invalid_target | 这个目标不能这么用。 |
+| NOT_ENOUGH_FOOD | copy_err_not_enough_food | 食物不足。 |
+| NOT_ENOUGH_GOLD | copy_err_not_enough_gold | 金币不够。 |
+| NOT_ENOUGH_DIAMOND | copy_err_not_enough_diamond | 钻石还不够，先去闯几关吧。 |
+| ITEM_NOT_FOUND | copy_err_item_not_found | 没有这个道具。 |
+| ITEM_COOLDOWN | copy_err_item_cooldown | 还没准备好，稍等片刻。 |
+| ITEM_TARGET_INVALID | copy_err_item_target_invalid | 目标已经失效了。 |
+| INVALID_CARRY_ITEM | copy_err_invalid_carry_item | 这个道具不能带进关卡。 |
+| SLOT_DUPLICATED | copy_err_slot_duplicated | 同一件道具只能带一份。 |
+| BAG_CAPACITY_EXCEEDED | copy_err_bag_capacity_exceeded | 携带位不够了，先卸下一件。 |
+| CARD_NOT_ACTIONABLE | copy_err_card_not_actionable | 这张卡现在不能用。 |
+| ITEM_STACK_FULL | copy_err_item_stack_full | 这件道具带满了，先用掉一件吧。 |
+| CARD_NOT_ACTIONABLE（驻留封锁变体） | copy_err_card_not_actionable_locked | 先解决这只敌人，才能翻看后面的卡。 |
+| EXIT_CONDITION_UNMET | copy_err_exit_condition_unmet | 还不能离开：{缺口明细列表}。 |
+| LEVEL_ALREADY_COMPLETED | copy_err_level_already_completed | 这一关已经通关啦，去看看后面吧。 |
+| SAVE_DATA_INVALID | copy_err_save_data_invalid | 存档出了点问题，已为你回到安全状态。 |
+| NETWORK_UNAVAILABLE | copy_err_network_unavailable | 网络不太顺畅，先继续冒险吧。 |
+| CONFIG_UPDATE_FAILED | copy_err_config_update_failed | 配置更新失败，已使用本地版本。 |
+| CLOUD_SYNC_FAILED | copy_err_cloud_sync_failed | 云端同步暂时失败，进度已保存在本地。 |
+| CLOUD_SAVE_INVALID | copy_err_cloud_save_invalid | 云端存档校验未通过，已保留本地进度。 |
+| AD_NOT_READY | copy_err_ad_not_ready | 广告还没准备好，稍后再试试。 |
+| STORAGE_WRITE_FAILED | copy_err_storage_write_failed | 进度暂时没法保存，会自动重试。 |
+
+> 本节错误码 key 显式列出、语境变体用独立 key，导出按 key 优先（D-231）。
 
 ## 5. 系统固定文案
 
-| 场景 | 文案 | 展示位置 |
-|---|---|---|
-| Food = 0 警示 | 干粮见底了：下一步会失去 2 点生命，之后每步 1 点。 | 状态栏常驻（11_Resources.md §4） |
-| 失败死因（敌人） | 你被{敌人名}打败了。休息一下，再出发吧。 | 失败结算面板（01_CoreLoop.md 第 5 节） |
-| 失败死因（食物） | 肚子空空走了太久。补给好一点，下次会更顺利。 | 同上 |
-| 失败死因（状态） | {状态名}让你撑不住了。下次记得先照顾好自己。 | 同上 |
-| 商店未开放 | 行商还在路上，通过第 20 关后来找他吧。 | 主界面商店入口置灰点击（准备档口即主界面，16_Shop.md §1） |
-| 通关金币入账 | 金币 +{n} 已存入钱袋。 | 通关结算面板（金币转钱包，11_Resources.md 第 3 节；"钱袋"= walletGold，避免与道具背包混淆） |
-| 刷新货架确认 | 花 {n} 金币换一批货物？ | 商店刷新二次确认（ConfirmPopup） |
-| 我的页统计项 | 通关关数 / 最深关卡 / 钻石 / 图鉴完成度 | 我的页（03_UI/03_Screens.md POPUP_PROFILE） |
-| 云端同步·已同步 | 进度已存到云端。 | POPUP_SETTINGS 云端同步行 |
-| 云端同步·未同步 | 还没有同步过，进度只在这台设备上。 | POPUP_SETTINGS 云端同步行 |
-| 立即同步按钮 | 立即同步 | POPUP_SETTINGS |
-| 同步冲突标题 | 两份进度不一样，选一份继续。 | POPUP_SYNC_CONFLICT |
-| 同步冲突·云端 | 使用云端（{日期}，第 {n} 关） | POPUP_SYNC_CONFLICT |
-| 同步冲突·本地 | 保留本地（{日期}，第 {n} 关） | POPUP_SYNC_CONFLICT |
-| 同步冲突提示 | 选中的那份会覆盖另一份，选好后不能撤销。 | POPUP_SYNC_CONFLICT |
-| 签到未开放 | 签到将在通过第 20 关后开启。 | 主界面顶栏签到入口置灰点击（17_SignIn.md） |
-| 签到标题 | 每日签到 | POPUP_SIGN |
-| 签到已领 | 今天已领过啦，明天再来。 | POPUP_SIGN 当日重复点击 |
-| 直达下一关副标题 | 第 {n} 关 · {关卡名} | 主界面主按钮"开始游戏"下方小字 |
-| 重开本关链接 | 重开本关 | 主界面"继续冒险"态次级链接（02_StateMachine.md 规则 9） |
-| 重开本关警告 | 放弃本关当前进度，重新挑战第 {n} 关？ | ConfirmPopup（重开确认） |
-| 保存并退出警告 | 进度已记下，回到营地？ | ConfirmPopup（局内保存退出，02_StateMachine.md 规则 10） |
-| 震动开关 | 震动 | 设置弹窗（主菜单/局内） |
-| 结算中提示 | 正在结算，稍等一下。 | Resolving 态点击卡牌（00_UiSpec.md 点击交互细则） |
-| 奖励满栈折算 | 背包已满，已折算为金币。 | RewardPopup（签到/奖励发放，17_SignIn.md §3） |
-| 换个开局重试 | 这局的路走不通了，换一副牌重来？ | 连续失败 2 次后的结算页（01_CoreLoop.md §5） |
-| 出口缺钥匙（未携带） | 钥匙还在背包里，出发前记得带上。 | 出口判定缺口提示（collect 型，13_Exit.md §1） |
+| key | 场景 | 文案 | 展示位置 |
+|---|---|---|---|
+| copy_sys_food_zero | Food = 0 警示 | 干粮见底了：下一步会失去 2 点生命，之后每步 1 点。 | 状态栏常驻（11_Resources.md §4） |
+| copy_sys_death_enemy | 失败死因（敌人） | 你被{敌人名}打败了。休息一下，再出发吧。 | 失败结算面板（01_CoreLoop.md 第 5 节） |
+| copy_sys_death_food | 失败死因（食物） | 肚子空空走了太久。补给好一点，下次会更顺利。 | 同上 |
+| copy_sys_death_status | 失败死因（状态） | {状态名}让你撑不住了。下次记得先照顾好自己。 | 同上 |
+| copy_sys_shop_locked | 商店未开放 | 行商还在路上，通过第 20 关后来找他吧。 | 主界面商店入口置灰点击（准备档口即主界面，16_Shop.md §1） |
+| copy_sys_gold_deposited | 通关金币入账 | 金币 +{n} 已存入钱袋。 | 通关结算面板（金币转钱包，11_Resources.md 第 3 节；"钱袋"= walletGold，避免与道具背包混淆） |
+| copy_sys_shop_refresh_confirm | 刷新货架确认 | 花 {n} 金币换一批货物？ | 商店刷新二次确认（ConfirmPopup） |
+| copy_sys_profile_stats | 我的页统计项 | 通关关数 / 最深关卡 / 钻石 / 图鉴完成度 | 我的页（03_UI/03_Screens.md POPUP_PROFILE） |
+| copy_sys_cloud_synced | 云端同步·已同步 | 进度已存到云端。 | POPUP_SETTINGS 云端同步行 |
+| copy_sys_cloud_unsynced | 云端同步·未同步 | 还没有同步过，进度只在这台设备上。 | POPUP_SETTINGS 云端同步行 |
+| copy_sys_cloud_sync_now | 立即同步按钮 | 立即同步 | POPUP_SETTINGS |
+| copy_sys_sync_conflict_title | 同步冲突标题 | 两份进度不一样，选一份继续。 | POPUP_SYNC_CONFLICT |
+| copy_sys_sync_conflict_cloud | 同步冲突·云端 | 使用云端（{日期}，第 {n} 关） | POPUP_SYNC_CONFLICT |
+| copy_sys_sync_conflict_local | 同步冲突·本地 | 保留本地（{日期}，第 {n} 关） | POPUP_SYNC_CONFLICT |
+| copy_sys_sync_conflict_hint | 同步冲突提示 | 选中的那份会覆盖另一份，选好后不能撤销。 | POPUP_SYNC_CONFLICT |
+| copy_sys_signin_locked | 签到未开放 | 签到将在通过第 20 关后开启。 | 主界面顶栏签到入口置灰点击（17_SignIn.md） |
+| copy_sys_signin_title | 签到标题 | 每日签到 | POPUP_SIGN |
+| copy_sys_signin_claimed | 签到已领 | 今天已领过啦，明天再来。 | POPUP_SIGN 当日重复点击 |
+| copy_sys_next_level_subtitle | 直达下一关副标题 | 第 {n} 关 · {关卡名} | 主界面主按钮"开始游戏"下方小字 |
+| copy_sys_restart_level_link | 重开本关链接 | 重开本关 | 主界面"继续冒险"态次级链接（02_StateMachine.md 规则 9） |
+| copy_sys_restart_level_warn | 重开本关警告 | 放弃本关当前进度，重新挑战第 {n} 关？ | ConfirmPopup（重开确认） |
+| copy_sys_save_exit_warn | 保存并退出警告 | 进度已记下，回到营地？ | ConfirmPopup（局内保存退出，02_StateMachine.md 规则 10） |
+| copy_sys_vibration_toggle | 震动开关 | 震动 | 设置弹窗（主菜单/局内） |
+| copy_sys_resolving_hint | 结算中提示 | 正在结算，稍等一下。 | Resolving 态点击卡牌（00_UiSpec.md 点击交互细则） |
+| copy_sys_reward_overflow_gold | 奖励满栈折算 | 背包已满，已折算为金币。 | RewardPopup（签到/奖励发放，17_SignIn.md §3） |
+| copy_sys_retry_new_deck | 换个开局重试 | 这局的路走不通了，换一副牌重来？ | 连续失败 2 次后的结算页（01_CoreLoop.md §5） |
+| copy_sys_exit_key_missing | 出口缺钥匙（未携带） | 钥匙还在背包里，出发前记得带上。 | 出口判定缺口提示（collect 型，13_Exit.md §1） |
+| copy_sys_rank_stale | 榜单降级标注 | 榜单暂时无法更新，先看上次的成绩吧。 | 无网络/云函数失败时的缓存榜单标注（02_Leaderboard.md §4，D-216） |
 
-> 本节 key 统一按 `copy_sys_{语义英文}` 生成（如 `copy_sys_food_zero`、`copy_sys_death_enemy`），语义 slug 与场景列的映射表随导出脚本维护，新增条目须同时补 slug。
+> 本节 key 统一按 `copy_sys_{语义英文}` 生成（D-231），导出按 key 优先；`copy_sys_rank_stale` 为榜单降级统一文案（D-216）。
 
 ## 6. 关卡目标与引导文案（key: 前缀引用处）
 
@@ -199,27 +202,27 @@
 | tree_max_hint | 已达最高等级。 | 成长树节点满级 |
 | mine_daily_used | 今天矿点的钻石已领完，明天再来。 | 矿点关超次通关结算（04_MetaProgression.md §2） |
 | mine_daily_left | 今日剩余刷矿次数：{n} | 矿点关入口/结算面板 |
-| 通关标题 | 出口的光越来越亮…… | 胜利结算面板 |
-| 商店按钮 | 购买 {价格}／刷新 {价格} | 商店面板（16_Shop.md） |
-| 教学跳过 | 跳过引导 | 引导覆盖层（15_Tutorial.md） |
-| 加载失败回退 | 资源还在路上，稍后再试 | LoadingView（05_Performance.md 规则 3） |
-| 排行榜空数据 | 还没有可展示的排名，先去闯关吧 | 全服榜空态（02_Leaderboard.md §4） |
-| 排行榜加载中 | 正在集结旅人的足迹…… | 榜单加载态 |
-| 背包入口 | 背包 | 主菜单独立入口（道具中心，03_UI/03_Screens.md 2.1） |
-| 成长树入口 | 成长树 | 主菜单独立入口（成长中心，03_UI/03_Screens.md 2.1） |
-| 图鉴入口 | 图鉴 | 主菜单独立入口（收集中心） |
-| 钻石不足 | 钻石还不够，先去闯几关吧。 | 解锁确认 Modal（错误码 NOT_ENOUGH_DIAMOND） |
-| 图鉴未解锁 | ？（首次遇见后揭晓） | 图鉴占位 |
-| 复活按钮（看广告） | 看一段影像，从倒下的地方继续 | 失败结算面板（01_Monetization.md 第 2 节） |
-| 复活放弃 | 就此作罢 | 同上，与复活按钮并列 |
-| 结算双倍（看广告） | 看一段影像，金币 ×2 | 通关结算面板 |
-| 商店免费刷新（看广告） | 看一段影像，免费刷新 | 商店面板（16_Shop.md） |
-| 存档保存提示 | 旅程已记下 | Toast（save_written，07_Ops_Release.md 第 5 节） |
-| 素材致谢入口 | 素材与致谢 | 设置 → 关于（00_Compliance.md 第 4 节署名要求） |
+| copy_sys_clear_title | 出口的光越来越亮…… | 胜利结算面板（D-231） |
+| copy_sys_shop_button | 购买 {价格}／刷新 {价格} | 商店面板（16_Shop.md，D-231） |
+| copy_sys_tutorial_skip | 跳过引导 | 引导覆盖层（15_Tutorial.md，D-231） |
+| copy_sys_load_fail_fallback | 资源还在路上，稍后再试 | LoadingView（05_Performance.md 规则 3，D-231） |
+| copy_sys_rank_empty | 还没有可展示的排名，先去闯关吧 | 全服榜空态（02_Leaderboard.md §4，D-231） |
+| copy_sys_rank_loading | 正在集结旅人的足迹…… | 榜单加载态（D-231） |
+| copy_sys_bag_entry | 背包 | 主菜单独立入口（道具中心，03_UI/03_Screens.md 2.1，D-231） |
+| copy_sys_tree_entry | 成长树 | 主菜单独立入口（成长中心，03_UI/03_Screens.md 2.1，D-231） |
+| copy_sys_codex_entry | 图鉴 | 主菜单独立入口（收集中心，D-231） |
+| copy_sys_diamond_insufficient | 钻石还不够，先去闯几关吧。 | 解锁确认 Modal（错误码 NOT_ENOUGH_DIAMOND，D-231） |
+| copy_sys_codex_locked | ？（首次遇见后揭晓） | 图鉴占位（D-231） |
+| copy_sys_revive_ad_button | 看一段影像，从倒下的地方继续 | 失败结算面板（01_Monetization.md 第 2 节，D-231） |
+| copy_sys_revive_abandon | 就此作罢 | 同上，与复活按钮并列（D-231） |
+| copy_sys_result_double_ad | 看一段影像，金币 ×2 | 通关结算面板（D-231） |
+| copy_sys_shop_free_refresh_ad | 看一段影像，免费刷新 | 商店面板（16_Shop.md，D-231） |
+| copy_sys_save_written_hint | 旅程已记下 | Toast（save_written，07_Ops_Release.md 第 5 节，D-231） |
+| copy_sys_credits_entry | 素材与致谢 | 设置 → 关于（00_Compliance.md 第 4 节署名要求，D-231） |
 
 ## 8. 文案管理规则
 
-1. **key 生成规则**：`copy_{元素id}_{字段}`（如 `copy_potion_small_desc`、`copy_err_not_enough_gold`）。§1～§4 表已有 id 列（道具 id / 状态 id / 稀有度 / 错误码），**key 由规则自动推导，表内不重复列 key**；§6、§7 已是 key 直接引用，保持 `key:` 前缀写法。
+1. **key 生成规则**：`copy_{元素id}_{字段}`（如 `copy_potion_small_desc`、`copy_err_not_enough_gold`）。§1～§3 表已有 id 列，**key 由规则自动推导，表内不重复列 key**；§4 错误码表**显式列 key、语境变体用独立 key，导出按 key 优先（D-231）**；§5～§7、§9～§10 为 key 直接引用，保持 `key:` 前缀或 key 列写法。
 2. **导出流水线**：`npm run export:copy` 解析三类输入并合并 → 生成 `assets/resources/data/copy/copy_zh-CN.json`（扁平 `{ key: text }`，外层带 06_DataBalance.md §1 公共字段）：
    - **本文**：§1 道具、§2 状态、§4 错误码、§5 系统、§6 关卡与引导、§9 分享、§10 首领（key 由 id 规则推导或表内显式 key）；
    - **07_CardCatalog.md**：卡牌表（§1～§7、§10～§13）的"名称 + 说明文案"→ `copy_{cardId}_name` / `copy_{cardId}_desc`；
@@ -242,8 +245,9 @@
 | copy_share_button | 分享战绩 | 结算面板按钮 |
 | copy_share_landing_new | 他从第 {n} 关出发，你们从同一条路开始 | 落地页（新玩家） |
 | copy_share_landing_back | 他停在第 {n} 关，等你接上 | 落地页（老玩家） |
+| copy_share_title_fallback | 来和我一起闯关吧 | 分享 title 兜底短模板（超 20 字截断/占位符缺失时兜底，D-233） |
 
-> 标题模板不得出现"必须""否则""分享才能"等诱导话术（05_Share.md §3）；数值占位符由运行时按当前进度填充，文案本身不含具体数字。
+> 标题模板不得出现"必须""否则""分享才能"等诱导话术（05_Share.md §3）；数值占位符由运行时按当前进度填充，文案本身不含具体数字。title 运行时按 20 字截断、导出期校验模板+最大占位长度（D-233）。
 
 ## 10. 首领文案（14_EliteBoss.md §2 样例）
 

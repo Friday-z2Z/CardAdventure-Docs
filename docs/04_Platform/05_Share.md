@@ -19,15 +19,16 @@
 
 ## 3. 激励边界（微信审核红线）
 
+0. **分享前置**：分享前须完成隐私授权（首次启动已告知），拒绝则不发奖、不弹分享面板（D-211）；拒绝授权时不影响主线玩法。
 1. 不做"分享后才能继续游戏/领奖"的强制路径。
 2. 不做"分享到不同群奖励翻倍"的诱导刷量。
-3. 允许：分享后获得小额钱包金币 walletGold（每日 ≤1 次，Balance 表；双层制见 11_Resources.md §3），文案不得出现"必须""否则"。每日计数存 `ProgressData.shareDaily = { date, rewarded }`（10_CodingStandards.md §4）。
-4. 分享回调 wx.onShareAppMessage 不依赖 success 回调发奖（微信已不保证回调），改为点击分享动作即发（每日一次上限控制）。
+3. 允许：分享后获得小额钱包金币 walletGold（每日 ≤1 次，Balance 表；双层制见 11_Resources.md §3），文案不得出现"必须""否则"。每日计数由**服务端按 `openid`+自然日权威维护并校验分享回执**，客户端 `ProgressData.shareDaily = { date, rewarded }` 仅作展示（D-227）。
+4. 分享回调 wx.onShareAppMessage 不依赖 success 回调发奖（微信已不保证回调），**取消"点击分享动作即发"**：改由服务端校验分享回执后按 `openid`+自然日发奖，并新增 `share_reward_on` 远程开关（D-227/D-229）；记录 `share_sent` / `share_opened` 埋点供对账。
 
 ## 4. 素材规范
 
 - 分享图 5:4，建议输出 **600×480**：主体（关卡数/首领/稀有掉落）居中，四周留 24px 安全边；运行时用 Canvas 复用关卡主题背景 + 卡面合成，单图 ≤200KB；不新增美术规格。
-- title ≤ 20 字，模板登记 CopyDeck §9（`copy_share_*`），落地页文案同表；不得出现"必须""否则""分享才能"等诱导话术（§3）。
+- title ≤ 20 字，模板登记 03_UI/02_CopyDeck.md §9（`copy_share_*`），落地页文案同表；**运行时按 20 字截断，越界回退兜底短模板 `copy_share_title_fallback`，导出期校验模板+最大占位长度**（D-233）；不得出现"必须""否则""分享才能"等诱导话术（§3）。
 
 ## 5. 接口与埋点
 

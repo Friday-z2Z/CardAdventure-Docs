@@ -15,7 +15,7 @@ interface ExitRule {
 }
 ```
 
-- `none`：基础关，到达出口即通关（MVP 前期主体）。
+- `none`：基础关，到达出口即通关（MVP 前期主体）；关卡 `composition` 禁止生成敌人卡，或强制 `kill` 型出口（D-206）。
 - `flag` 型：需激活的 runFlag（如 door_opened / door_unlocked）。
 - `kill` 型：需击败的指定敌人（enemyId）。
 - `collect` 型：需持有指定物品与数量（itemId / quantity）。**只查局内可用道具**（已携带 + 本关获得），不查锁定的仓库库存——否则可绕过携带制开门（04_Items.md §3）。
@@ -34,7 +34,7 @@ interface ExitRule {
 ```
 
 - 判定是**只读检查**，不进 Resolving：不消耗食物、不计连击、不触发演出锁（03_Cards.md I 节）；缺口提示走错误码 `EXIT_CONDITION_UNMET` + 缺口明细。
-- pay 型支付成功后金币扣除走 ActionQueue，与商店共用支付路径（16_Shop.md）。
+- pay 型分两步：先只读检查全部 ExitRule（含"本关已支付"flag），通过后生成唯一 `exit_pay` Action 入队并挂 `paidKey` 幂等；出口卡首次满足即锁定，金币扣除走 ActionQueue，与商店共用支付路径（D-201；16_Shop.md）。
 - **dark 堆顶的出口卡**：翻开即做只读检查；满足条件则通关，不满足则留在堆顶并转为 `lit`，不消耗食物、不进 ActionQueue。
 - 出口不可达 / 出口不存在的关卡配置直接被 LevelValidator 拦截，不进运行时。
 

@@ -75,7 +75,7 @@ interface ItemInstance {
 | item_iron_skin | 铁皮药剂 | 获得 6 护盾并解除虚弱 | 抗压 | uncommon | 三 |
 | item_pass_token | 通行令 | 写入 `runFlags.pass_granted`（供 flag 型出口，一次性） | 绕过出口条件 | rare | 三 |
 | item_blood_rage | 血怒药剂 | 本关攻击 +2（`buff`），并中毒 1 层 | 以血换输出 | uncommon | 三 |
-| item_phoenix_feather | 不死鸟之羽 | 被动：死亡时自动复活 25% HP（每关 1 次） | 保险 | rare | 四 |
+| item_phoenix_feather | 不死鸟之羽 | 被动：死亡时自动复活 25% HP（每关 1 次，与广告复活共用 `perLevelReviveCount`，D-222） | 保险 | rare | 四 |
 | item_timeglass | 碎沙漏 | 本回合所有敌人跳过反击 | 多敌/首领战 | rare | 四 |
 | item_fire_flask | 燃烧瓶 | 3 点伤害并施加灼烧 1 层 | 群体/持续伤害 | uncommon | 四 |
 | item_war_drum | 战鼓 | 本关攻击 +1（`buff`） | 长线输出 | uncommon | 四 |
@@ -83,15 +83,17 @@ interface ItemInstance {
 | item_guard_tonic | 护盾药剂 | 本关防御 +1（`buff`） | 长线抗压 | uncommon | 四 |
 | item_void_tonic | 星盐药剂 | 恢复 30 HP 并解除中毒 | 终局战 | epic | 五 |
 | item_void_bomb | 陨星炸弹 | 对目标敌人造成 20 伤害 | 首领战 | epic | 五 |
-| item_second_wind | 回魂香 | 恢复 8 HP 并解除全部状态 | 状态压制 | epic | 五 |
+| item_second_wind | 回魂香 | 恢复 8 HP 并解除全部状态（`cleanse` 不含 burn）；复活后保留除清除项外的状态与装备（D-205） | 状态压制 | epic | 五 |
 | item_vigor_root | 巨木根 | 本关 MaxHP +3 并恢复 3 HP | 长线抗压 | rare | 五 |
-| item_eternal_ember | 永恒火种 | **使用后**：本关内首次致死自动复活 50% HP，触发后失效（一次性消耗；与不死鸟之羽取高不叠加） | 终局保险 | legendary | 五 |
+| item_eternal_ember | 永恒火种 | **使用后**：本关内首次致死自动复活 50% HP，触发后失效（一次性消耗；与不死鸟之羽取高不叠加；与广告复活共用 `perLevelReviveCount`，D-222） | 终局保险 | legendary | 五 |
 
 **统计**：一 11 件 / 二 4 件 / 三 6 件 / 四 6 件 / 五 5 件 = **32 件**；商店可售 27 件（排除 `key`、三枚炸弹与传说 `item_eternal_ember`），可携带 31 件（排除 `key`）。
 
 **通行令约束**：`item_pass_token` 写入的 `pass_granted` 必须与至少一个关卡的 `exitRules` flag 条件配对，否则该道具在该关无用；LevelValidator 检查"可获得通行令"与 flag 出口的配对关系。
 
 **永恒火种形态**：`item_eternal_ember.useType = "instant"`——使用后写入本关"首次致死免疫"标记并消耗自身，**不是 passive**；Balance `items` sheet 的 `useType` 列按此填写。
+
+**复活后状态（D-205/D-222）**：广告与道具复活共用 `perLevelReviveCount`；原地续战——仅恢复 HP 与清 Combo，致死行动已结算、卡已消耗，其余状态/装备/食物/护盾保留；回魂香 `cleanse` 不含 `burn`。
 
 注意：数值非最终平衡结论；道具必须有明确稀有度、获取途径和解锁关卡；不能一种道具解决所有问题；高级道具必须稀缺；效果必须走效果引擎。**玩家可见的道具介绍文案见 `../03_UI/02_CopyDeck.md` 第 1 节。**
 

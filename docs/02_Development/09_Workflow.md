@@ -26,7 +26,7 @@ docs: update level generation rules
 
 ## 3. 代码审查清单
 
-合并前至少检查：符合现有架构；未重复实现已有逻辑；未引入未经验证的常量；不会导致状态不一致；无异步重复操作；有相应测试；文档已更新；不影响存档兼容；不增加资源/包体负担（对照性能预算 05_Performance.md）；事件已登记（04_EventCatalog.md）；文档交叉引用校验通过（`node scripts/check-doc-refs.mjs`）。
+合并前至少检查：符合现有架构；未重复实现已有逻辑；未引入未经验证的常量；不会导致状态不一致；无异步重复操作；有相应测试；文档已更新；不影响存档兼容；不增加资源/包体负担（对照性能预算 05_Performance.md）；事件已登记（04_EventCatalog.md）；文档交叉引用校验通过（`node scripts/check-doc-refs.mjs`）；`npm run lint` 通过（D-230）。
 
 ## 4. AI 全程编码规范（默认开发模式）
 
@@ -36,9 +36,9 @@ AI 未经确认不得：更换技术栈、重构整个项目、删除已有系�
 
 **人工保留职责**：① 确认需求与冻结设计；② 审批任务边界（允许/禁止修改的文件）；③ 审查 `git diff` 与关键决策；④ 跑真机验收、素材/合规/发布；⑤ 合并与提交。AI 完成 ≠ 可发布，必须经人工验收。
 
-**每个 AI 编码任务**：先填 §4.1 模板（含 MCP 工具、允许/禁止路径、git 基线），实现后跑 `npm run validate` + `npm test` + `node scripts/check-doc-refs.mjs`，再输出“改动说明 + 影响 / 风险 / 回滚 + 新增测试”。
+**每个 AI 编码任务**：先填 §4.1 模板（含 MCP 工具、允许/禁止路径、git 基线），实现后跑 `npm run lint` + `npm run validate` + `npm test` + `node scripts/check-doc-refs.mjs`，再输出“改动说明 + 影响 / 风险 / 回滚 + 新增测试”（D-230）。
 
-**Cocos MCP 编辑器操作**：AI 可经 `cocos-creator` MCP 查询/修改场景、节点、Prefab 与资源，但**不得改文档真源**（Balance、CopyDeck、07 卡牌表、`assets/resources/data/**` 导出物、云函数配置）。每个 MCP 任务先 `git status` 留基线，只读探查 → 写操作 → `npm run validate` + `npm test` + `node scripts/check-doc-refs.mjs` → 人工 `git diff` 审查；插件安装、版本、允许/禁止清单见 `13_CocosMcp.md`。
+**Cocos MCP 编辑器操作**：AI 可经 `cocos-creator` MCP 查询/修改场景、节点、Prefab 与资源，但**不得改文档真源**（Balance、CopyDeck、07 卡牌表、`assets/resources/data/**` 导出物、云函数配置）。每个 MCP 任务先 `git status` 留基线，只读探查 → 写操作 → `npm run lint` + `npm run validate` + `npm test` + `node scripts/check-doc-refs.mjs` → 人工 `git diff` 审查（D-230）；插件安装、版本、允许/禁止清单见 `13_CocosMcp.md`。
 
 ### 4.1 AI 任务模板（全程编码默认模板）
 

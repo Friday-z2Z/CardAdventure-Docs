@@ -31,7 +31,7 @@
 | CardValidator | 引用的效果/目标/成本定义存在；baseValue 范围合法；tags 有效；效果 `type` / `params` / `trigger` 必须在 03_ActionQueue.md §3 的词汇表与参数表内（未登记即失败）；`legendary` 仅允许固定来源（首领钉位/成就）且必须带唯一词条，**不得出现在随机卡池**（03_Cards.md §2） |
 | EnemyValidator | HP > 0、攻击 ≥ 0、奖励字段非负；特殊效果可解析 |
 | ItemValidator | 效果定义存在；maxStack ≥ 1；unlockLevel ≤ 500；`legendary` 仅允许固定来源（成就），不得进商店池与随机奖励池；price 落在该稀有度区间（5～8 / 8～12 / 12～20 / 20～30，传奇无价格） |
-| LevelValidator | 出口存在；卡牌 ID 有效；道具已解锁或不作隐性必需；通关条件可满足；matrix5 占格/堆数 ≤20；depth 三档归属、浅堆占比 ≥40%、梯度 ≥1.5 且差 ≥3；`composition` 权重 >0、`fixedCards.index < depth` 且不重复；每堆尾部 `max(2, ceil(depth×0.3))` 张属于 `highValuePool`；DIFF 落阶段目标带（06_Levels.md §3.1.2）；evt_merchant 金源可达；开局构筑白名单不含进度类道具（key 等，04_MetaProgression.md §8）；两端模拟（零/满解锁）均可解（06_Levels.md §5.1）；全关装备卡 ≥1（阶段三起 ≥2）且同槽位 ≤1 |
+| LevelValidator | 出口存在；卡牌 ID 有效；道具已解锁或不作隐性必需；通关条件可满足；matrix5 占格/堆数 ≤20；depth 三档归属、浅堆占比 ≥40%、梯度 ≥1.5 且差 ≥3；`composition` 权重 >0、`fixedCards.index < depth` 且不重复；每堆尾部 `max(2, ceil(depth×0.3))` 张属于 `highValuePool`；DIFF 落阶段目标带（06_Levels.md §3.1.2）；evt_merchant 金源可达；开局构筑白名单不含进度类道具（key 等，04_MetaProgression.md §8）；两端模拟（零/满解锁）均可解（06_Levels.md §5.1）；全关装备卡 ≥1（阶段三起 ≥2）且同槽位 ≤1；`spawnCard.source:"top"` 复制源为资源/治疗卡时拦截（D-219）；敌人存在性与 ExitRule 类型一致性检查（`none` 型出口不得生成敌人卡，D-206） |
 | ConfigValidator | 公共字段齐全；id 唯一；无重复资源引用；覆盖未单设验证器的配置（shop_offers / sign_rewards / tutorial_steps / copy），校验引用 id 存在、CopyDeck key 已登记、数值范围合法 |
 | AssetValidator | 配置引用的图片/音频文件存在且命名合规（总规格书 8.8） |
 | LocalizationValidator | 名称、描述字段非空；无未翻译占位符 |
@@ -59,7 +59,7 @@ balance.xlsx（或 balance.ts 表）
   - **difficultyWeights**：DIFF 四因子权重 `{ stack: 0.20, depth: 0.30, reveal: 0.20, cardThreat: 0.30 }` + 阶段 DIFF 目标带 + 首领上浮 +10 + 教学上限 15（06_Levels.md §3.1.2）
   - **threat**：每卡威胁值（敌人 f(ATK,HP)、陷阱定值、恢复/资源为负值），随卡牌登记录入
   - 商店价格与阶段系数（16_Shop.md）；签到奖励表（17_SignIn.md）；钱包经济监控阈值（16_Shop.md §5）
-  - 钻石矿点：矿点产出表（1/2/3/5/8 按阶段）与**每日刷矿上限 `mineDailyLimit`**（基线 10 次/日，04_MetaProgression.md §2）
+  - 钻石矿点：矿点产出表（1/2/3/5/8 按阶段，自然产出合计 **38** = 1+1+2+2+3+3+5+5+8+8，导出期断言合计=38，D-234）与**每日刷矿上限 `mineDailyLimit`**（基线 10 次/日，04_MetaProgression.md §2）
   - **状态效果数值**：poison / burn / weakness / vulnerable / regeneration / exhausted 的每层效果、时长与叠加方式（02_Player.md §2.2）
   - 装备加成、道具效果数值、敌人数值：随卡/敌人登记逐项录入 Balance
 
@@ -130,7 +130,7 @@ interface Random {
 | level | 堆内抽卡、布局生成 | `hash(levelSeed, "level")` |
 | reward | 击杀/通关/宝箱奖励掷骰 | `hash(levelSeed, "reward")` |
 | shop | 货架生成、每日刷新 | `hash(saveDate + deepestStage, "shop")` |
-| meta | 签到/活动等非对局随机 | `hash(dateString + uid, "meta")` |
+| meta | 签到/活动等非对局随机 | `hash(dateString, "meta")`（不依赖 uid，D-213） |
 
 规则：
 

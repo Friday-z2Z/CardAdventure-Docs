@@ -7,7 +7,7 @@
 | 资源 | 获取途径 | 消耗途径 | 上限 | 溢出处理 | 归零后果 |
 |---|---|---|---|---|---|
 | HP | 恢复卡、治疗道具、regeneration 状态、事件 | 敌人攻击、陷阱、食物不足惩罚、状态 tick（毒/灼烧） | MaxHP（Balance `player.maxHp`，基准 30） | 超出部分**不保留**（03_Cards.md C 节） | =0 立即失败（01_CoreLoop.md 第 5 节） |
-| Food | 资源卡、敌人掉落、ration 道具、事件 | 每次有效卡牌操作 -1、陷阱、事件献祭 | Balance `limits.foodCap`（基线 99，显示上限） | 截断 | **不禁止操作**：首次额外 −2 HP、之后每次 −1 HP（01_CoreLoop.md §4） |
+| Food | 资源卡、敌人掉落、ration 道具、事件 | 每次有效卡牌操作 -1、陷阱、事件献祭 | Balance `limits.foodCap`（基线 99，显示上限） | 截断 | **不禁止操作**：首次额外 −2 HP、之后每次 −1 HP（01_CoreLoop.md §4）；走独立通道，不可被治疗/regeneration 抵消；结算顺序：扣食物 → 持续状态 → 饥饿惩罚 → 判死（D-220） |
 | Gold | 资源卡、敌人奖励、连击、通关、事件 | 商店购买、evt_shrine 类献祭、扣金币陷阱 | Balance `limits.goldCap`（基线 99999） | 截断 | 无法支付 → 错误码 `NOT_ENOUGH_GOLD`，禁止负数 |
 | Shield | shield_scroll 道具、恢复卡 OptionalShield、部分装备 | 抵消敌方伤害（10_Battle.md 第 4 节顺序） | Balance `limits.shieldCap`（基线 30，硬上限） | 截断 | 无后果（无护盾即无抵消） |
 

@@ -37,7 +37,7 @@
 type ActionType = "play_card" | "use_item" | "event_option" | "exit_pay" | "system";
 
 interface Action {
-  actionId: string;              // 本局自增序号（快照内单调），日志与幂等用
+  actionId: string;              // actionSeq 单调递增、不随快照回退；日志用，幂等改用 rewardKey（D-204）
   type: ActionType;
   sourceId: string;              // cardId / itemId / 事件选项 id / system 子类型
   target?: TargetRule;
@@ -47,8 +47,8 @@ interface Action {
 }
 ```
 
-- 出口判定不生成 Action（只读检查，13_Exit.md §2）；事件选项**提交**才生成 `event_option`，取消不生成（03_Cards.md F 节）。
-- `actionId` 参与 `rewardKey` 的"序号"段（12_Rewards.md §3），快照回滚时一并回滚。
+- 出口判定的**检查阶段**不生成 Action（只读，13_Exit.md §2）；pay 型通过后生成唯一 `exit_pay` Action 入队（D-201）；事件选项**提交**才生成 `event_option`，取消不生成（03_Cards.md F 节）。
+- `actionSeq` 单调递增、不随快照回退；`rewardKey` 用逻辑来源键（sourceId + turn + 触发实例 ID），与物理 `actionId` 解耦（D-204；12_Rewards.md §3）。
 
 每个效果是可配置的数据对象，不再只是代码分支：
 
@@ -77,12 +77,12 @@ type ResourceParams = { resource: "hp" | "food" | "gold" | "shield" };
 type StatusParams = { effectId: string; duration: number };
 type FlagParams = { key: string };
 type RevealParams = { count: number };   // 查看暗堆顶部 N 张（不翻开、不触发效果）
-type BuffParams = { stat: "attack" | "defense" | "maxHp"; delta: number; duration: number };  // 临时属性修正
+type BuffParams = { stat: "attack" | "defense" | "maxHp"; delta: number; duration: number };  // 临时属性修正；同 stat 取高/上限（D-202）
 type SpawnCardParams = {
   cardId?: string;                       // source = "definition" 时必填
   stackId?: string;
   position: "top";
-  source?: "definition" | "top";         // "top" = 复制目标堆顶层卡（忽略 cardId）
+  source?: "definition" | "top";         // "top" = 复制目标堆顶层卡（忽略 cardId）；每关复制次数上限、复制件带 isCopy 且不可再作复制源、资源/治疗卡禁止作源（D-219）
 };
 type TransformStackParams = { op: "swapTop" | "reverse" | "moveTopToBottom" | "shuffle"; targetStackId?: string };  // 省略 = 作用本堆
 
@@ -98,8 +98,8 @@ type EffectParams = DamageParams | HealParams | ResourceParams | StatusParams
 | status | 层数 | `effectId`、`duration`（回合） | 同名同 id 走叠加规则（02_Player.md §2.2） |
 | flag | 布尔或数值 | `key` | 写 `runFlags`，机关/出口条件读取 |
 | reveal | 张数 | `count` | 只把暗堆顶 N 张标记为 `faceUp` 供查看，**不翻开、不执行、不消耗卡**；查看结果不写入快照之外的持久数据 |
-| buff | — | `stat`（attack/defense/maxHp）、`delta`、`duration` | 临时属性修正：写入宿主 `buffs`（玩家 `PlayerState.buffs` / 敌人 `EnemyRuntime.buffs`），按 `untilTurn` 到期移除；不写状态列表、不占"同 id 至多一条"；随快照持久化；`maxHp` 修正到期时 HP 必须 clamp 到新的 MaxHP（满足 `0 ≤ HP ≤ MaxHP` 不变式） |
-| spawnCard | — | `cardId`（`source:"definition"` 必填）、`stackId`、`position:"top"`、`source`（缺省 definition；`"top"` = 复制目标堆顶层，忽略 `cardId`，允许该堆临时 +1） | 生成敌人/卡牌到堆顶；复制类卡走 `source:"top"` |
+| buff | — | `stat`（attack/defense/maxHp）、`delta`、`duration` | 临时属性修正：写入宿主 `buffs`（玩家 `PlayerState.buffs` / 敌人 `EnemyRuntime.buffs`），按 `untilTurn` 到期移除；不写状态列表、不占"同 id 至多一条"；随快照持久化；同 stat 取高/上限，献祭类事件每关次数限制（D-202）；`maxHp` 修正到期时 HP 必须 clamp 到新的 MaxHP（满足 `0 ≤ HP ≤ MaxHP` 不变式） |
+| spawnCard | — | `cardId`（`source:"definition"` 必填）、`stackId`、`position:"top"`、`source`（缺省 definition；`"top"` = 复制目标堆顶层，忽略 `cardId`，允许该堆临时 +1） | 生成敌人/卡牌到堆顶；复制类卡走 `source:"top"`；每关复制上限、`isCopy` 不可再作源、资源/治疗卡禁作源（D-219） |
 | transformStack | — | `op`、`targetStackId`（省略 = 本堆） | 改堆序的四类原子操作；`swapTop` 必须指定另一堆，`reverse` / `moveTopToBottom` / `shuffle` 默认作用于本堆 |
 
 **trigger 词表（被动触发点，新增必须先登记本表）**：
@@ -111,7 +111,7 @@ type EffectParams = DamageParams | HealParams | ResourceParams | StatusParams
 | `on_enemy_died` | 敌人死亡后 | 猎金、墓环 |
 | `on_enemy_attack` | 敌人反击命中玩家后（priority 40 之后） | 孢子幼体、洞穴蛛、影缚蝠 |
 | `on_player_damaged` | 玩家受到伤害后 | 坚壁 |
-| `on_player_died` | 玩家 HP 判定为 0、结算未完成前 | 不死鸟之羽（每关一次，写 `flags.revived`） |
+| `on_player_died` | 玩家 HP <= 0、结算未完成前（不允许 `===0`，D-200） | 不死鸟之羽（每关一次，写 `flags.revived`；与广告复活共用 `perLevelReviveCount`，D-222） |
 | `on_turn_end` | 回合结束（priority 50 之后） | 再生、守墓石像、焰祭司（配合 `interval`） |
 
 **减免与取消是两层机制**：`blockedByShield` / `ignoreDefense` 决定**数值**是否被护盾与防御削减；`cancelable` 决定效果能否被**免疫/取消**（如 `poison_cure` 清毒、烟雾弹跳过反击）。陷阱默认 `blockedByShield: true`、`ignoreDefense: false`。
@@ -134,8 +134,9 @@ type EffectParams = DamageParams | HealParams | ResourceParams | StatusParams
 | 30 | 卡牌主效果（伤害/恢复/资源等） |
 | 40 | 敌人反击（若敌人存活） |
 | 50 | 行动结束状态效果（中毒/灼烧/再生 tick） |
+| 55 | 饥饿惩罚（独立通道，不可被治疗/regeneration 抵消；D-220） |
 | 60 | 连击与被动效果 |
-| 70 | 胜负判断 |
+| 70 | 胜负判断（HP <= 0 判死，D-200/D-220） |
 | 80 | UI 更新事件 |
 
 ## 5. 示例：使用炸弹击杀敌人

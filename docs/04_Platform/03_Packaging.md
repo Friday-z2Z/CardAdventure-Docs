@@ -51,9 +51,9 @@
 ## 3. 配置热更
 
 - 关卡/卡牌/Balance JSON **不打包**，构建时上传 CDN，包内只带一份兜底版本（上次审核通过的）。
-- 启动时版本握手：GET config/version → 与本地比对 → 增量拉取 → 校验 → 经数据流水线（06_DataBalance.md）热替换 Registry。
+- 启动时版本握手：GET config/version → 与本地比对（清单构建期签名，要求 `remoteVersion >= cache_cfg_version`）→ 增量拉取 → 校验并验签 → 经数据流水线（06_DataBalance.md）热替换 Registry（D-223）。
 - 热更配置同样过全部 Validator；失败回退兜底版本并告警（07_Ops_Release.md 第 3 节）。
-- 兜底：无网络/CDN 故障时用包内版本可完整游玩已下载内容。
+- 兜底：无网络/CDN 故障时用包内**只读**兜底版本可完整游玩已下载内容；运营回滚用签名授权的回滚清单，回退后重跑 Validator（D-223）。
 
 ## 4. 启动时序（权威定义，冷启动到主菜单可交互）
 
@@ -62,10 +62,10 @@
 ```text
 T0 引擎启动（SCENE_BOOT，LoadingLayer 全屏）
 T1 Boot：引擎初始化 → services 层实现注入（IStorageService 等，00_Architecture.md §5）
-T2 存档同步恢复：wx.getStorageSync 读主档（≤50ms）
+T2 存档同步恢复：`IStorageService.read('save_main')` 读主档（≤50ms）（D-230）
    失败 → 读备份档（10_CodingStandards.md §4 备份链）→ 仍失败 → 空档启动 + `SAVE_DATA_INVALID` 错误码提示（02_CopyDeck.md §4），禁止白屏或卡死
 T3 异步并行段（四项互不阻塞，单项超时 3s）：
-   a. 登录/云开发初始化（wx.login 等）——失败不阻塞，进主菜单后后台重试
+   a. 登录/云开发初始化（`IPlatformService.login()` 等）——失败不阻塞，进主菜单后后台重试（D-230）
    b. 配置热更握手（§3：config/version → 增量拉取 → Validator → 热替换 Registry）——失败回退包内兜底版本 + 告警
    c. 云端字体注册（fetchFonts → wx.loadFont）——失败回退 sans-serif；榜单改为主域渲染后不再需要跨子域同步字体族（02_Leaderboard.md）
    d. 主包必需资源加载（阶段一前 20 关 + UI 骨架）

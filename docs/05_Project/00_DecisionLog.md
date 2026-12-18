@@ -27,8 +27,8 @@
 | D-014 | 2026-10 | 亮牌两段式（Focus → 确认）、暗牌直接执行、不做伤害预演 | 冻结 | 00_UiSpec.md §3 |
 | D-015 | 2026-10 | 连击：道具不触发、奖励不再触发、受伤中断、跨关清零 | 冻结 | 05_Combo.md §4 |
 | D-016 | 2026-10 | 道具模型 B 携带制：局内仅"已携带 + 本关获得"可用，仓库只读 | 冻结 | 04_Items.md §3 |
-| D-017 | 2026-10 | 出口判定为只读检查，不进 ActionQueue，不耗食物不计连击 | 冻结 | 13_Exit.md §2 |
-| D-018 | 2026-11 | 装备不入背包、关末消失；替换入口只有"翻到同槽位新装备"，不可主动卸下 | **部分废止**（"全部关末消失"被 D-144 取代：饰品跨关） | 03_Cards.md D 节 |
+| D-017 | 2026-10 | 出口判定为只读检查，不进 ActionQueue，不耗食物不计连击 | **部分废止**（pay 型扣款改入队执行，见 D-201） | 13_Exit.md §2 |
+| D-018 | 2026-11 | 装备不入背包、关末消失；替换入口只有"翻到同槽位新装备"，不可主动卸下 | **部分废止**（"全部关末消失"被 D-144 取代：饰品跨关；"唯一替换入口"被 D-202 加 forge 例外） | 03_Cards.md D 节 |
 | D-019 | 2026-11 | 堆内抽卡为有放回加权采样；`fixedCards.index 0 = 顶层`，与 `cards[0]` 同口径 | 冻结 | 06_Levels.md §3 |
 | D-020 | 2026-11 | 多敌同场用 `instanceId` 区分，`currentEnemyId` = 最近被攻击的存活敌人 | 基线 | 10_Battle.md §7 |
 | D-021 | 2026-11 | `shielded` 不写入状态列表，护盾只由 `Shield` 数值体现 | 冻结 | 02_Player.md §2.1 |
@@ -95,7 +95,7 @@
 | D-084 | 准备档口返回主菜单不写断点，断点自 PlayerTurn 起生成 | **废止**（D-196：准备档口即主界面，不再有“返回主菜单”动作；断点仍自 PlayerTurn 起生成） | 02_StateMachine.md §2 |
 | D-085 | 存档节流窗口遇 onHide/退出立即 flush；备份按 updatedAt 取最新可用 | 冻结 | 10_CodingStandards.md §4.1 |
 | D-086 | Balance 工作簿 sheet 与列 schema 冻结（导出脚本输入契约） | 冻结 | 06_DataBalance.md §3 |
-| D-087 | hash 固定 FNV-1a 32；商店种子含 refreshCount；meta 流不依赖 uid | 冻结 | 06_DataBalance.md §4 |
+| D-087 | hash 固定 FNV-1a 32（**仅随机分流，存档校验改 HMAC-SHA256 见 D-208**）；商店种子含 refreshCount；meta 流不依赖 uid | 冻结 | 06_DataBalance.md §4 |
 | D-088 | 存档字段调整：`claimedRewardKeys` → `claimedAchievements`；`deepestStage` 由 `unlockedLevel` 推导 | 冻结 | 10_CodingStandards.md §4 |
 | D-089 | `overrideMeta` 作用于整组起始资源；`start_food` 累计四舍五入（1/1/2/2/3/3） | 冻结 | 04_MetaProgression.md §3、§8 |
 | D-090 | 头像不写档，仅当次会话展示，重启回默认剪影 | 冻结 | 03_Screens.md §2 |
@@ -324,7 +324,7 @@
 | ID | 决策 | 状态 | 来源 |
 |---|---|---|---|
 | D-190 | 本地存档仍是玩法唯一真源，云端只做跨设备镜像；腾讯微信云开发 `player_saves` + `save_history`，身份取云函数 `OPENID`，无自建账号 | 冻结 | 10_CodingStandards.md §4.2 |
-| D-191 | 冲突**不自动合并**：`lastSyncedAt` 判定双方都变更时弹 `POPUP_SYNC_CONFLICT`，玩家二选一；`syncPush` 条件写 + `checksum` 校验；失败最多重试 3 次，不阻断本地游玩 | 冻结 | 10_CodingStandards.md §4.2、03_Screens.md §4 |
+| D-191 | 冲突**不自动合并**：`revision` 判定双方都变更时弹 `POPUP_SYNC_CONFLICT`，玩家二选一；`syncPush` 原子条件写 + 服务端 HMAC 校验（D-208/D-210）；失败最多重试 3 次，不阻断本地游玩 | 冻结 | 10_CodingStandards.md §4.2、03_Screens.md §4 |
 | D-192 | 新增 `ICloudSyncService`、`CLOUD_SAVE_INVALID`、同步状态/冲突文案、隐私声明（openid + 进度）、云同步告警与埋点事件 | 冻结 | 00_Architecture.md §5、00_Compliance.md §2、07_Ops_Release.md §4.1 |
 | D-193 | **推翻 TBD-25“V1 不做云存档”**：V1 实现云端同步以支持换设备恢复；D-126 对应部分废止 | 冻结 | 02_TbdRegister.md §3、12_Delivery_Risk.md §3.1 |
 
@@ -338,7 +338,7 @@
 
 | ID | 决策 | 状态 | 来源 |
 |---|---|---|---|
-| D-195 | **取消好友榜与日榜**：V1 唯一全服榜，按 `clearedCount = completedLevels.length` 降序、同数按时间升序；`global_rank` 云集合 + 主域渲染，前 50 + 本人名次；D-123 / D-141 废止 | 冻结 | 02_Leaderboard.md、07_Ops_Release.md §4.1 |
+| D-195 | **取消好友榜与日榜**：V1 唯一全服榜，按 `clearedCount` 降序、同数按时间升序；`clearedCount` 由服务端权威通关事件流累加（D-225），不采信客户端数组；`global_rank` 云集合 + 主域渲染，前 50 + 本人名次；D-123 / D-141 废止 | 冻结 | 02_Leaderboard.md、07_Ops_Release.md §4.1 |
 | D-196 | **准备档口即主界面**：主界面无网格、无卡堆，承载商店/背包/选关；点“开始游戏”后商店入口消失 → SCENE_BATTLE 空网格 → 卡堆掉落 → PlayerTurn；D-033 双入口与 D-084 返回动作废止 | 冻结 | 03_Screens.md §2.1、02_StateMachine.md §2、16_Shop.md §1 |
 
 ## 34. Cocos MCP 工具链（2026-11-23）
@@ -354,7 +354,48 @@
 |---|---|---|---|
 | D-199 | **全程代码与编辑器操作由 AI 编写/执行**（业务代码、测试、脚本、云函数、场景/节点/Prefab/资源、配置批量生成）；人工只负责需求冻结、任务边界审批、diff 审查、真机/合规验收与合并发布。D-003 的“AI 辅助”表述部分废止 | 冻结 | 09_Workflow.md §4、AGENTS.md、README.md |
 
-## 36. 维护方式
+## 36. 漏洞修复审计（2026-12-18，全量推荐方案）
+
+| ID | 决策 | 状态 | 来源 |
+|---|---|---|---|
+| D-200 | 伤害落地统一 `HP = max(0, HP - remain)`；`on_player_died` 条件明确为 `HP <= 0`，不允许 `===0`；ResourceSystem 每次变更后校验 `0 ≤ HP ≤ MaxHP` | 冻结 | 10_Battle.md §4、02_Player.md §2、03_ActionQueue.md §5 |
+| D-201 | pay 型出口拆两步：先只读检查全部 ExitRule（含"本关已支付"flag），通过后生成唯一 `exit_pay` Action 入队并挂 `paidKey` 幂等；出口卡首次满足即锁定。D-017 的"只读"仅保留于检查阶段 | 冻结 | 13_Exit.md §2、03_ActionQueue.md §2 |
+| D-202 | `evt_forge` 列为"装备替换唯一入口"的明确例外；同类 `buff` 增加同 stat 取高/上限规则，献祭类事件加每关次数限制 | 冻结 | 03_Cards.md §4、03_ActionQueue.md §3 |
+| D-203 | 携带口径拆分：仓库持有上限 31 件、入关携带上限 5 件；商店购买只入仓库、购买前二次确认；"槽位已满不回滚"仅指仓库未满而携带槽满的情形 | 冻结 | 16_Shop.md §4、04_Items.md §3 |
+| D-204 | `actionSeq` 单调递增、不随快照回退；rewardKey 改用逻辑来源键（sourceId + turn + 触发实例 ID），与物理 actionId 解耦 | 冻结 | 03_ActionQueue.md §2、11_Testing.md §4、12_Rewards.md §3 |
+| D-205 | 回魂香 `item_second_wind` 的 `cleanse` 明确不含 `burn`；复活后状态保留/清除规则在 04_Items 写明 | 冻结 | 04_Items.md §4、02_Player.md §2.2 |
+| D-206 | `none` 型出口关卡的 composition 禁止生成敌人卡（或强制 kill 型出口）；LevelValidator 增加"敌人存在性与 ExitRule 类型"一致性检查 | 冻结 | 13_Exit.md §2、06_DataBalance.md §2 |
+| D-207 | 钻石矿点产出豁免 rewardKey 幂等、仅受每日上限约束；成就钻石走幂等。D-189 相关验收口径同步 | 冻结 | 04_MetaProgression.md §2/§4、12_Rewards.md §3 |
+| D-208 | 云同步完整性校验改服务端 **HMAC-SHA256**：密钥仅在云函数环境变量，输入为字段排序后的 canonical JSON，客户端不得重算；FNV-1a 仅用于随机分流，不再用于存档校验 | 冻结 | 10_CodingStandards.md §4.2、06_DataBalance.md §4 |
+| D-209 | 完整性分层：本地 HMAC 仅作可读性校验（非安全边界），云端服务端 HMAC 为权威；契约逐字段写明签名覆盖范围与顺序 | 冻结 | 10_CodingStandards.md §4.1/§4.2、07_Ops_Release.md §4.1 |
+| D-210 | `updatedAt` / `lastSyncedAt` 一律由云函数服务端时间写入，客户端不提交；冲突判定与补推改用服务端单调递增 `revision`；syncPush 必须数据库原子条件更新，禁止先读后写 | 冻结 | 10_CodingStandards.md §4.2、00_Architecture.md §5 |
+| D-211 | 隐私授权结果作为云同步和埋点总开关：拒绝即 `cloudSyncEnabled=false`、不发 syncPush/pull、埋点停止入队并丢弃缓存；首次启动即告知，不依赖进入榜单才弹窗 | 冻结 | 00_Compliance.md §2、02_Leaderboard.md §3、06_Analytics.md §2 |
+| D-212 | 整包回滚不承诺"存档向下兼容"：客户端不读取高于自身 schemaVersion 的云档，只提示更新；回滚仅限存档结构未变化的版本，有结构变化须走服务端存档快照回滚 | 冻结 | 07_Ops_Release.md §3、10_CodingStandards.md §4.2 |
+| D-213 | meta 随机流按 D-087 统一 `salt = date\|configVersion`，不依赖 uid；删除 06_DataBalance.md 中 `+uid` 的旧公式 | 冻结 | 06_DataBalance.md §4、00_DecisionLog.md D-087 |
+| D-214 | 主体资质为个体户/企业：个人主体无法提审或广告变现，列为上线阻塞项；01_Monetization.md "个人开发即可变现"表述废止 | 冻结 | 00_Compliance.md §1、01_Monetization.md §1 |
+| D-215 | 隐私声明合并为"收集项-用途-声明文案"对照表，覆盖埋点字段、拒绝前补报机制、榜单昵称（V1 无头像，D-217）、deviceId；验收逐项核对 | 冻结 | 00_Compliance.md §2、02_Leaderboard.md §3、06_Analytics.md §1 |
+| D-216 | 榜单降级文案统一为一条并登记 `copy_sys_rank_stale`，禁止硬编码 | 冻结 | 02_Leaderboard.md §3、07_Ops_Release.md §4.1、02_CopyDeck.md §5 |
+| D-217 | V1 榜单不展示头像，仅昵称；删除 global_rank 与隐私声明中的头像字段 | 冻结 | 02_Leaderboard.md §2、07_Ops_Release.md §4.1、03_Screens.md §4 |
+| D-218 | 广告"每关 1 次"按关卡尝试实例计次，发奖幂等键加入 `attemptId`；重开本关视为新尝试 | 冻结 | 01_Monetization.md §2、04_MetaProgression.md §2 |
+| D-219 | `spawnCard.source:"top"` 加每关复制次数上限；复制出的卡带 `isCopy` 且不可再作复制源；LevelValidator 拦截资源/治疗卡作为复制源 | 冻结 | 03_Cards.md §5、03_ActionQueue.md §3、06_DataBalance.md §2 |
+| D-220 | 饥饿扣血走独立通道，不可被治疗/regeneration 抵消；结算顺序为扣食物 → 持续状态 → 饥饿惩罚 → 判死 | 冻结 | 11_Resources.md §2、01_CoreLoop.md §3、02_Player.md §2.2 |
+| D-221 | 签到仅当 `today > lastSignDate` 才允许领取，并写 `lastSignDate = max(lastSignDate, today)`；上架服务端时间校准 | 冻结 | 17_SignIn.md §2 |
+| D-222 | 引入统一 `perLevelReviveCount`，广告复活与道具复活共用额度；状态机转移校验同一 flag | 冻结 | 01_CoreLoop.md §4、04_Items.md §4、02_StateMachine.md §2 |
+| D-223 | 配置热更清单构建期签名，握手要求 `remoteVersion >= cache_cfg_version`；运营回滚用签名授权的回滚清单；兜底版本只读且回退后重跑 Validator | 冻结 | 03_Packaging.md §3、10_CodingStandards.md §4.1 |
+| D-224 | `hardMinVersion` 变更走独立签名配置 + 双人审批 + 变更留痕；客户端做合理范围校验，异常值回退包内默认而非阻断 | 冻结 | 07_Ops_Release.md §3、03_Packaging.md §3 |
+| D-225 | 榜单 `clearedCount` 由服务端按权威通关事件流累加，不采信客户端提交的 `completedLevels` 数组；D-195 的取数口径废止 | 冻结 | 02_Leaderboard.md §2、07_Ops_Release.md §4.1 |
+| D-226 | 激励视频频控计数落盘，并按 openid 做服务端日粒度计数；新增 `ad_freq_enforce` 远程开关；与 `ad_watched` 埋点对账 | 冻结 | 01_Monetization.md §3、07_Ops_Release.md §3 |
+| D-227 | 分享奖励由服务端按 openid+自然日发放并校验分享回执；新增 `share_reward_on` 开关；取消"点击即发" | 冻结 | 05_Share.md §3、07_Ops_Release.md §3 |
+| D-228 | 矿点钻石由云函数按 openid+日期计数发放，客户端 `mineDaily` 仅作展示；新增 `diamond_mine_on` 开关与异常产出告警 | 冻结 | 04_MetaProgression.md §2、07_Ops_Release.md §3 |
+| D-229 | 远程开关补齐 `analytics_report_on`、`leaderboard_on`、`share_reward_on`、`diamond_mine_on`、`ad_freq_enforce`、`payment_enabled`，全部默认安全值 | 冻结 | 07_Ops_Release.md §3 |
+| D-230 | 启动时序文档中的 `wx.*` 示例改为 `IStorageService` / `IPlatformService` 接口表述；CI 增加 ESLint 规则禁 `import "cc"` 于 core/game/systems、禁 `wx.` 于 services 外，并纳入阻断项 | 冻结 | 03_Packaging.md §4、00_Architecture.md §7、09_Workflow.md §4 |
+| D-231 | CopyDeck §5/§7 补 key 列并按 `copy_sys_` 规则生成；错误码语境变体独立列 key；导出脚本与 LocalizationValidator 纳入校验 | 冻结 | 02_CopyDeck.md §5/§7、10_CodingStandards.md §3 |
+| D-232 | 素材许可页截图与购买凭证必须归档，确认 Cartoony UI Pack 是否覆盖分层 SVG；`npm run check:licenses` 为交付阻塞项 | 冻结 | 00_Compliance.md §4、12_Delivery_Risk.md §2 |
+| D-233 | 分享 title 运行时按 20 字截断并登记兜底短模板，导出期校验模板+最大占位长度 | 冻结 | 05_Share.md §4、02_CopyDeck.md §9 |
+| D-234 | 矿点自然产出合计统一为 38 钻石（1+1+2+2+3+3+5+5+8+8），Balance 导出加合计断言 | 冻结 | 04_MetaProgression.md §2、06_DataBalance.md §3 |
+| D-235 | 文档交叉引用统一完整路径：`03_UI/02_CopyDeck.md`；`00_Compliance.md` 中素材致谢由"第 5 节"改为"§7" | 冻结 | 10_CodingStandards.md §3、00_Compliance.md §4 |
+
+## 37. 维护方式
 
 1. 新增决策：取当前最大编号 +1 顺延（按 00x 项目 / 01x～02x 玩法 / 03x 经济 / 05x 工程 / 07x 文档 分段，跨段不保证连续），先登记后改正文。
 2. 推翻决策：原行状态改"已废止（被 D-xxx 取代）"，新行写新结论与原因。

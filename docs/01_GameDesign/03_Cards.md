@@ -161,7 +161,7 @@ interface EquipmentDefinition {
 }
 ```
 
-规则：相同槽位只能装一件；替换时先移除旧属性再应用新属性；属性不重复累计；存档只存装备 ID，派生属性由装备系统重算。**替换入口只有一个**——翻到同槽位新装备卡时自动替换；装备槽点击只弹 Tooltip，不支持主动卸下或空手切换（避免把"换装"变成无成本操作）。
+规则：相同槽位只能装一件；替换时先移除旧属性再应用新属性；属性不重复累计；存档只存装备 ID，派生属性由装备系统重算。**替换入口只有一个**——翻到同槽位新装备卡时自动替换；装备槽点击只弹 Tooltip，不支持主动卸下或空手切换（避免把"换装"变成无成本操作）。唯一例外：`evt_forge`（灰烬锻炉）献祭换装（D-202）。
 
 **词条（affix）规则（2026-11-18 修订）**：装备被动按稀有度给词条数——**common 1 条、uncommon 2 条、rare 2 条、epic 3 条、legendary 3 条 + 1 条唯一词条**；rare 不靠数量堆叠，而是允许**强化版词条**（如「坚壁」在 rare 上为首次受击 −2）。全部走 `passiveEffects`（`trigger` 声明触发点），不新增系统。首批词条池：
 
@@ -307,18 +307,18 @@ interface EquipmentDefinition {
 | `eq_molten_ring` | 熔火指环 | equipment | rare | 饰品：受击时对攻击者造成 1 伤害（词条：回春 + 猎金） |
 | `eq_slag_armor` | 熔渣甲 | equipment | rare | 护甲：防御 +2（词条：反震 + 坚韧） |
 | `eq_ember_staff` | 烬火法杖 | equipment | rare | 武器：攻击 +1（词条：破竹 + 乘胜） |
-| `evt_forge` | 灰烬锻炉 | event | rare | 献祭本关 1 件装备 → 本关攻击 +2 |
+| `evt_forge` | 灰烬锻炉 | event | rare | 献祭本关 1 件装备 → 本关攻击 +2；装备替换唯一入口的明确例外（§3-D），同类 buff 同 stat 取高/上限，每关次数限制（D-202） |
 | `mech_seal_switch` | 封印开关 | mechanism | uncommon | 消耗 `key` ×1 → 写 `runFlags.seal_broken` |
 | `mech_mirror` | 镜像机关 | mechanism | uncommon | 写 `runFlags.mirror_on`（与 `seal_broken` 组成双 flag 出口） |
 | `spec_reverse_stack` | 倒流的沙漏 | special | rare | 反转本堆剩余顺序 |
-| `spec_copy_top` | 复写沙漏 | special | rare | 复制本堆顶层卡插入堆顶（本堆上限 +1） |
+| `spec_copy_top` | 复写沙漏 | special | rare | 复制本堆顶层卡插入堆顶（本堆上限 +1）；每关复制次数上限，复制件带 `isCopy` 且不可再作复制源（D-219） |
 | `spec_lock_stack` | 铅封锁 | special | rare | 随机封锁一堆 3 回合（该堆不可操作） |
 | `spec_scramble_all` | 乱序沙漏 | special | epic | 打乱全部堆的剩余顺序 |
 | `elite_slag_warden` | 熔渣守卫 | enemy（精英） | rare | HP 20 / ATK 4 / DEF 3；+12 金币；荆棘 1 |
 | `elite_cinder_deacon` | 烬火执事 | enemy（精英） | rare | HP 18 / ATK 5 / DEF 2；+12 金币；再生 2/回合 |
 | `trap_ash_mine` | 灰烬地雷 | trap | uncommon | 5 点伤害（受防御减免、盾先抵） |
 | `trap_ember_storm` | 火星喷口 | trap | rare | 2 点伤害 + 灼烧 2 层 |
-| `evt_ash_pact` | 灰烬契约 | event | rare | 支付 3 HP → 本关攻击 +2（`buff`） |
+| `evt_ash_pact` | 灰烬契约 | event | rare | 支付 3 HP → 本关攻击 +2（`buff`）；同类 buff 同 stat 取高/上限（D-202） |
 
 ### 阶段五（15 张，theme5_starless_void）
 
