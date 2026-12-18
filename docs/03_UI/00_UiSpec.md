@@ -80,6 +80,7 @@
 | CardView / CardStack | 卡牌展示 / 堆管理 |
 | StatusBar / ResourceBadge | 状态总览 / 资源数字图标 |
 | ItemButton / PrimaryButton / SecondaryButton | 道具与操作按钮 |
+| BackpackAvatar | **对战界面底部**俯视人物 + 背包可视化：背包上固定 5 槽位，只读展示当前代入本关的组合道具位；点击进 `POPUP_BAG` 仓库视图，不作为道具使用入口（D-236，03_Screens.md §2.1） |
 | Modal / Toast | 弹窗 / 轻提示 |
 | FloatingNumber | 伤害、治疗、资源飘字（对象池，见 05_Performance.md） |
 | Tooltip | 卡牌与道具说明 |
